@@ -677,6 +677,23 @@ print FILE $id++ . "\t".$taxon_id."\t".$name_for_matching."\t".$family."\t".$gen
 		print OUT2 $CN_ALT.": ".$taxon_id."\n";
 	}
 
+
+	if ($name_for_matching =~ /^([A-Za-z]+aceae).*$/){ 
+		$species = "";
+	}
+	elsif ($name_for_matching =~ /^[A-Z][a-z]+ ([&;a-z-]+)$/){ 
+		$species = $1;
+	}
+	elsif ($name_for_matching =~ /^[A-Z][a-z]+ ([&;a-z-]+) .+$/){ 
+		$species = $1;
+	}
+	elsif ($name_for_matching =~ /^([A-Za-z]+)$/){ 
+		$species = "";
+	}
+	else{
+		$species = "NULL";
+	}
+
 #test print
 #print "$name_for_matching==>$taxon_id\t$taxon_name\t$taxon_author\t$full_formatted_display_name\n";
 #print "<tr><td>$taxon_id</td><td>$taxon_name</td><td>$taxon_author</td><td>$full_formatted_display_name</td</tr>\n";
@@ -905,25 +922,35 @@ my $TJM = $TJM1{$taxon_name};
 
 	my $temp_CN = $common_name;
 	$temp_CN =~ s/\'//g;
+	$temp_CN =~ s/^NULL$//g;
 
-if( ($taxon_name ne "") && ($genus eq "") && ($species eq "") ){
-	if ($taxon_name =~ /^([A-Za-z]+) ([A-Za-z]+)/){ 
-		$genus = ucfirst(lc($1));
-		$species = $2;
-	}
-}
+#if( ($taxon_name ne "") && ($genus eq "") && ($species eq "") ){
+#	if ($taxon_name =~ /^([A-Za-z]+) ([A-Za-z]+)/){ 
+#		$genus = ucfirst(lc($1));
+#		$species = $2;
+#	}
+#}
+
+#if($species eq ""){
+#	if ($taxon_name =~ /^([A-Za-z]+) ([&;a-z-]+)/){ 
+#		$species = $2;
+#	}
+#}
+my $tempFULL = $full_formatted_display_name;
+$tempFULL =~ s/<i>//g;
+$tempFULL =~ s/<.i>//g;
+
+my $tempSYN = $SYN;
+$tempSYN =~ s/^'//g;
+$tempSYN =~ s/'$//g;
 
 
-	
 		++$ADDED;
-		print ACC $LN."\t".$stat_temp."\t".$family."\t".$genus."\t".$species."\t".$auth_temp."\t".$infra_rank."\t".$infra_epithet."\t".$inf_temp."\t".$taxon_name."\t".$full_formatted_display_name."\t".$SYN."\t".$temp_CN."\t".$TJM."\t".$clade."\t".$endem."\n";
-		print AAA $LN."\t".$stat_temp."\t".$family."\t".$genus."\t".$species."\t".$auth_temp."\t".$infra_rank."\t".$infra_epithet."\t".$inf_temp."\t".$taxon_name."\t".$full_formatted_display_name."\t".$SYN."\t".$temp_CN."\t".$TJM."\t".$clade."\t".$endem."\n";
+		print ACC $LN."\t".$stat_temp."\t".$family."\t".$genus."\t".$species."\t".$auth_temp."\t".$infra_rank."\t".$infra_epithet."\t".$inf_temp."\t".$taxon_name."\t".$tempFULL."\t".$tempSYN."\t".$temp_CN."\t".$TJM."\t".$clade."\t".$endem."\n";
+		print AAA $LN."\t".$stat_temp."\t".$family."\t".$genus."\t".$species."\t".$auth_temp."\t".$infra_rank."\t".$infra_epithet."\t".$inf_temp."\t".$taxon_name."\t".$tempFULL."\t".$tempSYN."\t".$temp_CN."\t".$TJM."\t".$clade."\t".$endem."\n";
 	my $temp = $LINK{$taxon_id};
 
-	my $temp_full = $full_formatted_display_name;
-	$temp_full =~ s/(<i>|<.i>)//g;
-
-		print OUT3 $family."\t".$eflora_status."\t".$temp_full."\t".$genus."\t".$species."\t".$species_AUTH."\t".$infra_rank."\t".$infra_epithet."\t".$infra_AUTH."\t".$SYN."\t".$endem."\t".$temp."\n";
+		print OUT3 $family."\t".$eflora_status."\t".$tempFULL."\t".$genus."\t".$species."\t".$species_AUTH."\t".$infra_rank."\t".$infra_epithet."\t".$infra_AUTH."\t".$tempSYN."\t".$endem."\t".$temp."\n";
 
 
 	}

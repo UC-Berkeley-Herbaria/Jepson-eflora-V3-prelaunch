@@ -1,4 +1,4 @@
-#use strict;
+use strict;
 #use warnings;
 use POSIX qw(strftime);
 
@@ -17,17 +17,23 @@ use POSIX qw(strftime);
 #my $load_date = "2026-10-12";
 #my $load_date = "2026-10-13";
 #my $load_date = "2026-10-19";
-my $load_date = "2026-10-20";
+my $load_date = "2026-11-06";
 
 
 my $todayJD = &get_today;
 $todayJD =~ s/ *PDT//;
 $todayJD =~ s/ *PST//;
 
-$log_file = 'output/eflora_log'.$todayJD.'.txt';
+my $input_file  = '../eflora_keys/output/eflora_keys_expanded-SQL.html';
+
+
+my $log_file = 'output/eflora_log'.$todayJD.'.txt';
 	open(LOG, '>>', $log_file);
 
+open(my $fh, '<:encoding(UTF-8)', $input_file) 
+    or die "Could not open file '$input_file' $!";
 
+my ($title,$taxon,$tid,$BAD,$hash_lines,$key_count);
 #mariaDB
 #open(EF, ">output/load_eflora_carex_keys.sql") || die;
 #open(EF, ">output/load_eflora_asteraceae_keys.sql") || die;
@@ -44,6 +50,7 @@ $log_file = 'output/eflora_log'.$todayJD.'.txt';
 #open(EF, ">output/load_eflora_trifolium_keys.sql") || die;
 #open(EF, ">output/load_eflora_astragalus_keys.sql") || die;
 
+open(EF, ">output/load_eflora_revised_keys.sql") || die;
 
 
 
@@ -66,97 +73,133 @@ $log_file = 'output/eflora_log'.$todayJD.'.txt';
 #open(IN, "../eflora_keys/output/eflora_trifolium_keys_expanded-SQL.html") || die;
 #open(IN, "../eflora_keys/output/eflora_astragalus_keys_expanded-SQL.html") || die;
 
+# --- THE MAGIC TRICK ---
+# Set the record separator to your custom delimiter string plus newline.
+# Now, every time you read from the filehandle, you get one complete section.
+$/ = "##########END\n";
 
-#open(IN, $data_path."/text.txt") || die;
-#open(IN, "../eflora_keys/output/eflora_keys_expanded-SQL.html") || die;
-while(<IN>){
-	chomp;
-	
-	#f01287-01.txt	Agave shawii var. shawii
-	($key_text) = split(/##########END\n/);
 
-next if m/##########END/;
+while (my $section_content = <$fh>) {
+    # Strip the trailing delimiter from the chunk if it was captured
+    $section_content =~ s/##########END\n?$//;
+    
+    # Skip empty sections
+    next if $section_content =~ /^\s*$/;
+
 
 #Escaping single quotes for SQL insert
-	$key_text =~ s/'/''/g;
+	$section_content =~ s/'/''/g;
+
+
+	#$key_text =~ s/^(Key to .+) (\d+######START)/$1<\/h3> $2/;
+
+	#$key_text =~ s/^(Key to )/<h3>$1/;
+
 
 #for the full version of the file, do not load any keys that have been hand revised
-	 next if $key_text =~ m|</h3> 8902######START|g; #carex group keys
-	 next if $key_text =~ m|</h3> 58######START|g; #asteraceae group keys
-	 next if $key_text =~ m|</h3> 134######START|g; #fabaceae group keys
-	 next if $key_text =~ m|</h3> 11209######START|g; #eriogonum group keys
-	 next if $key_text =~ m|</h3> 223######START|g; #poaceae group keys
-	 next if $key_text =~ m|</h3> 9887######START|g; #salix group keys
-	 next if $key_text =~ m|</h3> 70######START|g; #brassicaceae group keys
-	 next if $key_text =~ m|</h3> 9148######START|g; #juncus group keys
-	 next if $key_text =~ m|</h3> 9579######START|g; #Malacothamnus group keys
-	 next if $key_text =~ m|</h3> 8874######START|g; #Navarretia group keys
-	next if $key_text =~ m|</h3> 11396######START|g; #Penstemon group keys
-	next if $key_text =~ m|</h3> 9655######START|g; #Phacelia group keys
-	 next if $key_text =~ m|</h3> 10383######START|g; #trifolium group keys
-	 next if $key_text =~ m|</h3> 9291######START|g; #astragalus group keys
+	 next if $section_content =~ m| 8902######START|g; #carex group keys
+	 next if $section_content =~ m| 58######START|g; #asteraceae group keys
+	 next if $section_content =~ m| 134######START|g; #fabaceae group keys
+	 next if $section_content =~ m| 11209######START|g; #eriogonum group keys
+	 next if $section_content =~ m| 223######START|g; #poaceae group keys
+	 next if $section_content =~ m| 9887######START|g; #salix group keys
+	 next if $section_content =~ m| 70######START|g; #brassicaceae group keys
+	 next if $section_content =~ m| 9148######START|g; #juncus group keys
+	 next if $section_content =~ m| 9579######START|g; #Malacothamnus group keys
+	 next if $section_content =~ m| 8874######START|g; #Navarretia group keys
+	next if $section_content =~ m| 11396######START|g; #Penstemon group keys
+	next if $section_content =~ m| 9655######START|g; #Phacelia group keys
+	 next if $section_content =~ m| 10383######START|g; #trifolium group keys
+	 next if $section_content =~ m| 9291######START|g; #astragalus group keys
 
 
+#need to add the H3 tags before processing
+
+
+#print $section_content."\n\n";
 
 #<h3>Key to Groups of Carex</h3> 8902######START KEY BODY###
 #<h3>Key to Groups of Asteraceae</h3> 58######START KEY BODY###
-	if ($key_text =~ m/(<h3>Key to Groups of) ([A-Za-z-]+)(<\/h3>) +(\d+)######START KEY BODY###/){
-		$title = $1." ".$2.$3;
-		$tid = $4;
-		$taxon = $2;
-		$key_text =~ s/^.+\d+######START KEY BODY###(<section.+)/$1/g;
-		++$key_count;
-	}
-	elsif ($key_text =~ m/(<h3>Key to Groups of) ([A-Za-z-]+): +(.+<\/h3>) +(\d+)######START KEY BODY###/){
-		$title = $1." ".$2.": ".$3;
-		$tid = $4;
-		$taxon = $2;
-		$key_text =~ s/^.+\d+######START KEY BODY###(<section.+)/$1/g;
-		++$key_count;
-	}
+	#if ($key_text =~ m/(<h3>Key to Groups of) ([A-Za-z-]+)(<\/h3>) +(\d+)######START KEY BODY###/){
+	#	$title = $1." ".$2.$3;
+	#	$tid = $4;
+	#	$taxon = $2;
+	#	$key_text =~ s/^.+\d+######START KEY BODY###(<section.+)/$1/g;
+	#	++$key_count;
+	#}
+	#elsif ($key_text =~ m/(<h3>Key to Groups of) ([A-Za-z-]+): +(.+<\/h3>) +(\d+)######START KEY BODY###/){
+	#	$title = $1." ".$2.": ".$3;
+	#	$tid = $4;
+	#	$taxon = $2;
+	#	$key_text =~ s/^.+\d+######START KEY BODY###(<section.+)/$1/g;
+	#	++$key_count;
+	#}
 	#<h3>Key to Asteraceae Group
 	#elsif ($key_text =~ m/(<h3>Key to) (Asteraceae|Brassicaceae|Carex|Eriogonum|Fabaceae|Juncus|Poaceae|Salix) (Group [1-9][0-9]?[A-Z]?): +(.+<\/h3>) +(\d+)######START KEY BODY###<section/){
-	elsif ($key_text =~ m/(<h3>Key to) (Astragalus|Navarretia|Malacothamnus|Phacelia|Penstemon|Trifolium) (Group [1-9][0-9]?[A-Z]?): +(.+<\/h3>) +(\d+)######START KEY BODY###<section/){
-		$title = $1." ".$2." ".$3.": ".$4;
-		$tid = $5;
-		$taxon = $2." ".$3;
-		$key_text =~ s/^.+\d+######START KEY BODY###(<section.+)/$1/g;
+	#elsif ($key_text =~ m/(<h3>Key to) (Astragalus|Navarretia|Malacothamnus|Phacelia|Penstemon|Trifolium) (Group [1-9][0-9]?[A-Z]?): +(.+<\/h3>) +(\d+)######START KEY BODY###<section/){
+	#	$title = $1." ".$2." ".$3.": ".$4;
+	#	$tid = $5;
+	#	$taxon = $2." ".$3;
+	#	$key_text =~ s/^.+\d+######START KEY BODY###(<section.+)/$1/g;
+	#	++$key_count;
+	#}
+	#these are the normal, non-group keys
+	#family genus keys first
+	
+	my $key_text = $section_content;
+	
+	if ($key_text =~ m/^(<h3>Key to) +([A-Za-z-]+aceae) +(\d+)#+START KEY BODY#+/){
+		$title = $1." ".$2."</h3>";
+		$tid = $3;
+		$taxon = $2;
+		$key_text =~ s/^.+\d+#+START KEY BODY#+(<section.+)/$1/g;
+		++$key_count;
+	}
+	#then genus species keys
+	elsif ($key_text =~ m/^(<h3>Key to) +([A-Za-z-]+) +(\d+)#+START KEY BODY#+/){
+		$title = $1." ".$2."</h3>";
+		$tid = $3;
+		$taxon = $2;
+		$key_text =~ s/^.+\d+#+START KEY BODY#+(<section.+)/$1/g;
+		++$key_count;
+	}
+	#then infra keys
+	elsif ($key_text =~ m/^(<h3>Key to) +([A-Za-z-]+ +[a-z-]+) +(\d+)#+START KEY BODY#+/){
+		$tid = $3;
+		$taxon = $2;
+
+		my $start = $1;
+		my $mid = $2;
+
+		if ($key_text =~ m/ subsp. /){
+			$title = $start." subspecies of ".$mid."</h3>";
+		} elsif ($key_text =~ m/ var. /){
+			$title = $start." varieties of ".$mid."</h3>";
+		} else {
+			$title = $start." ".$mid."</h3>";
+		}
+		
+		$key_text =~ s/^.+\d+#+START KEY BODY#+(<section.+)/$1/g;
 		++$key_count;
 	}
 
-#8902######START KEY BODY###<section class="key-container
-#Key to Phacelia 9655######START TITLE###<section class="key-container"><h3>Group 3: Annual from slender taproot; most cauline leaf blades entire to shallowly lobed (proximal-most sometimes deeply few-lobed at base, but sinuses generally not reaching #midrib)</h3>
-#</section>
-###########END	
-	#if ($key_text =~ m/^(Key to (.+)) (\d+)######START TITLE###/){
-	#	$title = $1;
-	#	$tid = $3;
-	#	$taxon = $2;
-	#	$key_text =~ s/^.+######START TITLE###(.+)/$1/g;
-	#}
 	
+	my $HasKey = "1";
 
-	#this used to be done by get_IJM.pl, but this does not seem to be a issue anymore.  
-	#There does not seem to be any section of
-	#the format_for_i script that makes a <sp_list> tag, commented out for now
-			#if($entry=~s/<sp_list>(.*)<\/sp_list>//){
-			#	@taxa=split(/,/,$1);
-			#	foreach(@taxa){
-			#	s!.*!<OPTION VALUE="http://ucjeps.berkeley.edu/eflora/eflora_display.php?tid=$&">$NAN{$&}\n!;
-			#	}
-			#}
-
-	
-$HasKey = "1";
 	#single quotes for SQL are added in the print OUT
 	if ( ($tid =~ /^\d+$/) && ($title ne "") && ($taxon ne "") && ($key_text ne "") ){
-#if ( ($tid =~ /^\d+$/) ){
 #mariaDB export
-		print EF "INSERT INTO eflora_keys(TaxonID, Title, ScientificName, HasKey, KeyText, Updated)\n";
+		print EF "INSERT INTO eflora_keys_revised(TaxonID, Title, ScientificName, HasKey, KeyText, Updated)\n";
 		print EF "VALUES(".$tid.", '".$title."', '".$taxon."', ".$HasKey.", '".$key_text."', '".$load_date."')\n";
 		#If the TaxonID in eflora_keys already exists, update selected fields only 
 		print EF "ON DUPLICATE KEY UPDATE Title = '".$title."', ScientificName = '".$taxon."', HasKey = ".$HasKey.", KeyText = '".$key_text."', Updated = '".$load_date."'\n";
 		print EF ";\n\n";
+
+		#print EF "INSERT INTO eflora_keys(TaxonID, Title, ScientificName, HasKey, KeyText, Updated)\n";
+		#print EF "VALUES(".$tid.", '".$title."', '".$taxon."', ".$HasKey.", '".$key_text."', '".$load_date."')\n";
+		#If the TaxonID in eflora_keys already exists, update selected fields only 
+		#print EF "ON DUPLICATE KEY UPDATE Title = '".$title."', ScientificName = '".$taxon."', HasKey = ".$HasKey.", KeyText = '".$key_text."', Updated = '".$load_date."'\n";
+		#print EF ";\n\n";
 
 	}
 	else {
@@ -181,6 +224,7 @@ IJM Keys Nov 2023: 906
 IJM Keys Feb 2025: 903
 IJM Keys Dec 2025: 903
 IJM Keys Mar 2026: 900
+IJM Keys Oct 2026: 1055
 
 Current Numer of keys: $key_count
 eflora keys expanded combined lines: $hash_lines
@@ -202,6 +246,7 @@ IJM Keys Nov 2023: 906
 IJM Keys Feb 2025: 903
 IJM Keys Dec 2025: 903
 IJM Keys Mar 2026: 900
+IJM Keys Oct 2026: 1055
 
 Current Numer of keys: $key_count
 eflora keys expanded combined lines: $hash_lines

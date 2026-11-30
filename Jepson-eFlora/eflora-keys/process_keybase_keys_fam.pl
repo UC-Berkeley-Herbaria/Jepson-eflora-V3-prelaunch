@@ -116,7 +116,7 @@ my $treatments="<keybase/keybase_keys_families.txt";
 	$all_pars[$j] =~ s/^([A-Z][a-z]+aceae Group \d+[A-Za-z]*):?.*/$1/;
 	
 	#These are missed in the loops above for some reason
-	$all_pars[$j] =~ s/\tDigitaria californica var. californica\n/\tDigitaria {Digitaria californica var. californica}\n/;
+	$all_pars[$j] =~ s/\tDigitaria californica var\. californica\n/\tDigitaria {Digitaria californica var. californica}\n/;
 	$all_pars[$j] =~ s/\tRanunculus hystriculus\n/\tRanunculus {Ranunculus hystriculus}\n/;
 	$all_pars[$j] =~ s/\tFunastrum utahense\n/\tFunastrum {Funastrum utahense}\n/;
 	$all_pars[$j] =~ s/\tKochia scoparia\n/\tKochia {Kochia scoparia}\n/;
@@ -128,12 +128,12 @@ my $treatments="<keybase/keybase_keys_families.txt";
 	
 	#Add family names to the Group links as is the proper format for Keybase
 	#need to add some of the link so you get a unique phrase to tag the group to the correct family
-	$all_pars[$j] =~ s/(; inflorescence terminal, often conspicuously plume- or fan-like)\tGroup 1/$1\tPoaceae Group 1/;
-	$all_pars[$j] =~ s/(falling singly or in pairs with segments of inflorescence axis attached)\tGroup 2/$1\tPoaceae Group 2/;
-	$all_pars[$j] =~ s/(sessile or stalked on an unbranched central axis)\tGroup 3/$1\tPoaceae Group 3/;
-	$all_pars[$j] =~ s/(whorls of 1&deg; branches)\tGroup 4/$1\tPoaceae Group 4/;
-	$all_pars[$j] =~ s/(Spikelets 1-flowered)\tGroup 5/$1\tPoaceae Group 5/;
-	$all_pars[$j] =~ s/(several, sometimes very faint)\tGroup 6/$1\tPoaceae Group 6/;
+	#$all_pars[$j] =~ s/(; inflorescence terminal, often conspicuously plume- or fan-like)\tGroup 1/$1\tPoaceae Group 1/;
+	#$all_pars[$j] =~ s/(falling singly or in pairs with segments of inflorescence axis attached)\tGroup 2/$1\tPoaceae Group 2/;
+	#$all_pars[$j] =~ s/(sessile or stalked on an unbranched central axis)\tGroup 3/$1\tPoaceae Group 3/;
+	#$all_pars[$j] =~ s/(whorls of 1&deg; branches)\tGroup 4/$1\tPoaceae Group 4/;
+	#$all_pars[$j] =~ s/(Spikelets 1-flowered)\tGroup 5/$1\tPoaceae Group 5/;
+	#$all_pars[$j] =~ s/(several, sometimes very faint)\tGroup 6/$1\tPoaceae Group 6/;
 	
 	#second line is key title
 		if ($all_pars[$j] =~ m/\t(Agropyron|Ammophila|Arrhenatherum|Arundo|Beckmannia|Blepharidachne|Cynodon|Dactylis|Dactyloctenium|Dasyochloa|Desmazeria|Dissanthelium|Enneapogon|Erioneuron|Gastridium|Gaudinia|Hainardia|Heteropogon|Hyparrhenia|Imperata|Lagurus|Lamarckia|Leersia|Melinis|Munroa|Neostapfia|Oryza|Phragmites|Phyllostachys|Saccharum|Sclerochloa|Scleropogon|Scribneria|Secale|Sphenopholis|Stenotaphrum|Swallenia|Tridens|Triticum|Vahlodea|Ventenata|Zizania)\n/){
@@ -876,7 +876,7 @@ while ( my $block = <$IN> ) {
 		} else {
 			++$found6;
 			my $key_name = "key-".$keyCode."-".$output_name;
-			$block =~ s/^Key to Family Groups\n/from\tstatement\tto\tshortcut\n/g;
+			$block =~ s/^[A-Za-z]+.+\n/from\tstatement\tto\tshortcut\n/g;
 			#remove the title, it is being added to the file name and replace with the table field header
 
 			if ($block =~ m/^(Genera of [A-Z][a-z]+aceae)/){

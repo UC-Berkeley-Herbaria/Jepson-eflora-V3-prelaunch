@@ -59,74 +59,76 @@
 <li>Generate a list of taxa by bioregion (e.g., all species inferred from the eFlora to be present in the White and Inyo mountains)</li>
 
 
-<table>
-<tr>
-<td>
+<form action="/eflora/region_list.php" method="GET" style="margin: 1rem 0;">
+    <div style="display: flex; flex-direction: column; max-width: 400px; gap: 0.5rem;">
+        <label for="region-select" style="font-weight: bold; font-size: 1.1rem; color: #1a1a1a;">
+            Select Jepson eFlora Region:
+        </label>
+        
+        <select id="region-select" name="input_region" style="padding: 0.75rem; font-size: 1rem; border: 2px solid #ccc; border-radius: 4px; min-height: 44px; background-color: #fff; color: #000;">
+            <option value="CA_FP">CA-FP</option>
+            <option value="NW">&nbsp;&nbsp;NW</option>
+            <option value="NCo">&nbsp;&nbsp;&nbsp;&nbsp;NCo</option>
+            <option value="NCoR">&nbsp;&nbsp;&nbsp;&nbsp;NCoR</option>
+            <option value="NCoRO">&nbsp;&nbsp;&nbsp;&nbsp;NCoRO</option>
+            <option value="NCoRI">&nbsp;&nbsp;&nbsp;&nbsp;NCoRI</option>
+            <option value="NCoRH">&nbsp;&nbsp;&nbsp;&nbsp;NCoRH</option>
+            <option value="KR">&nbsp;&nbsp;&nbsp;&nbsp;KR</option>
+            <option value="CaR">&nbsp;&nbsp;CaR</option>
+            <option value="CaRF">&nbsp;&nbsp;&nbsp;&nbsp;CaRF</option>
+            <option value="CaRH">&nbsp;&nbsp;&nbsp;&nbsp;CaRH</option>
+            <option value="SN">&nbsp;&nbsp;SN</option>
+            <option value="SNF">&nbsp;&nbsp;&nbsp;&nbsp;SNF</option>
+            <option value="nSNF">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nSNF</option>
+            <option value="cSNF">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cSNF</option>
+            <option value="sSNF">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sSNF</option>
+            <option value="SNH">&nbsp;&nbsp;&nbsp;&nbsp;SNH</option>
+            <option value="nSNH">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nSNH</option>
+            <option value="cSNH">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cSNH</option>
+            <option value="sSNH">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sSNH</option>
+            <option value="Teh">&nbsp;&nbsp;&nbsp;&nbsp;Teh</option>
+            <option value="GV">&nbsp;&nbsp;GV</option>
+            <option value="ScV">&nbsp;&nbsp;&nbsp;&nbsp;ScV</option>
+            <option value="SnJV">&nbsp;&nbsp;&nbsp;&nbsp;SnJV</option>
+            <option value="CW">&nbsp;&nbsp;CW</option>
+            <option value="SCoR">&nbsp;&nbsp;&nbsp;&nbsp;SCoR</option>
+            <option value="SCoRO">&nbsp;&nbsp;&nbsp;&nbsp;SCoRO</option>
+            <option value="SCoRI">&nbsp;&nbsp;&nbsp;&nbsp;SCoRI</option>
+            <option value="CCo">&nbsp;&nbsp;&nbsp;&nbsp;CCo</option>
+            <option value="SnFrB">&nbsp;&nbsp;&nbsp;&nbsp;SnFrB</option>
+            <option value="SW">&nbsp;&nbsp;SW</option>
+            <option value="SCo">&nbsp;&nbsp;&nbsp;&nbsp;SCo</option>
+            <option value="ChI">&nbsp;&nbsp;&nbsp;&nbsp;ChI</option>
+            <option value="nChI">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nChI</option>
+            <option value="sChI">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sChI</option>
+            <option value="PR">&nbsp;&nbsp;&nbsp;&nbsp;PR</option>
+            <option value="PRexcSnJt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PR exc SnJt</option>
+            <option value="SnJt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SnJt</option>
+            <option value="TR">&nbsp;&nbsp;&nbsp;&nbsp;TR</option>
+            <option value="WTR">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WTR</option>
+            <option value="SnGb">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SnGb</option>
+            <option value="SnBr">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SnBr</option>
+            <option value="GB">GB</option>
+            <option value="MP">&nbsp;&nbsp;MP</option>
+            <option value="Wrn">&nbsp;&nbsp;&nbsp;&nbsp;Wrn</option>
+            <option value="MPexcWrn">&nbsp;&nbsp;&nbsp;&nbsp;MP exc Wrn</option>
+            <option value="SNE">&nbsp;&nbsp;SNE</option>
+            <option value="WaI">&nbsp;&nbsp;&nbsp;&nbsp;W&amp;I</option>
+            <option value="SNEexcWaI">&nbsp;&nbsp;&nbsp;&nbsp;SNE exc W&amp;I</option>
+            <option value="D">D</option>
+            <option value="DMoj">&nbsp;&nbsp;DMoj</option>
+            <option value="DMojexcDMtns">&nbsp;&nbsp;&nbsp;&nbsp;DMoj exc DMtns</option>
+            <option value="DMtns">&nbsp;&nbsp;&nbsp;&nbsp;DMtns</option>
+            <option value="DSon">&nbsp;&nbsp;DSon</option>
+        </select>
 
-<form action="/eflora/region_list.php">
-<select name=region>
-<OPTION VALUE="CA_FP">CA-FP
-<OPTION VALUE="NW">&nbsp;&nbsp;NW
-<OPTION VALUE="NCo">&nbsp;&nbsp;&nbsp;&nbsp;NCo
-<OPTION VALUE="NCoR">&nbsp;&nbsp;&nbsp;&nbsp;NCoR
-<OPTION VALUE="NCoRO">&nbsp;&nbsp;&nbsp;&nbsp;NCoRO
-<OPTION VALUE="NCoRI">&nbsp;&nbsp;&nbsp;&nbsp;NCoRI
-<OPTION VALUE="NCoRH">&nbsp;&nbsp;&nbsp;&nbsp;NCoRH
-<OPTION VALUE="KR">&nbsp;&nbsp;&nbsp;&nbsp;KR
-<OPTION VALUE="CaR">&nbsp;&nbsp;CaR
-<OPTION VALUE="CaRF">&nbsp;&nbsp;&nbsp;&nbsp;CaRF
-<OPTION VALUE="CaRH">&nbsp;&nbsp;&nbsp;&nbsp;CaRH
-<OPTION VALUE="SN">&nbsp;&nbsp;SN
-<OPTION VALUE="SNF">&nbsp;&nbsp;&nbsp;&nbsp;SNF
-<OPTION VALUE="nSNF">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nSNF
-<OPTION VALUE="cSNF">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cSNF
-<OPTION VALUE="sSNF">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sSNF
-<OPTION VALUE="SNH">&nbsp;&nbsp;&nbsp;&nbsp;SNH
-<OPTION VALUE="nSNH">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nSNH
-<OPTION VALUE="cSNH">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cSNH
-<OPTION VALUE="sSNH">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sSNH
-<OPTION VALUE="Teh">&nbsp;&nbsp;&nbsp;&nbsp;Teh
-<OPTION VALUE="GV">&nbsp;&nbsp;GV
-<OPTION VALUE="ScV">&nbsp;&nbsp;&nbsp;&nbsp;ScV
-<OPTION VALUE="SnJV">&nbsp;&nbsp;&nbsp;&nbsp;SnJV
-<OPTION VALUE="CW">&nbsp;&nbsp;CW
-<OPTION VALUE="SCoR">&nbsp;&nbsp;&nbsp;&nbsp;SCoR
-<OPTION VALUE="SCoRO">&nbsp;&nbsp;&nbsp;&nbsp;SCoRO
-<OPTION VALUE="SCoRI">&nbsp;&nbsp;&nbsp;&nbsp;SCoRI
-<OPTION VALUE="CCo">&nbsp;&nbsp;&nbsp;&nbsp;CCo
-<OPTION VALUE="SnFrB">&nbsp;&nbsp;&nbsp;&nbsp;SnFrB
-<OPTION VALUE="SW">&nbsp;&nbsp;SW
-<OPTION VALUE="SCo">&nbsp;&nbsp;&nbsp;&nbsp;SCo
-<OPTION VALUE="ChI">&nbsp;&nbsp;&nbsp;&nbsp;ChI
-<OPTION VALUE="nChI">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nChI
-<OPTION VALUE="sChI">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sChI
-<OPTION VALUE="PR">&nbsp;&nbsp;&nbsp;&nbsp;PR
-<OPTION VALUE="PRexcSnJt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PR exc SnJt
-<OPTION VALUE="SnJt">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SnJt
-<OPTION VALUE="TR">&nbsp;&nbsp;&nbsp;&nbsp;TR
-<OPTION VALUE="WTR">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WTR
-<OPTION VALUE="SnGb">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SnGb
-<OPTION VALUE="SnBr">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SnBr
-<OPTION VALUE="GB">GB
-<OPTION VALUE="MP">&nbsp;&nbsp;MP
-<OPTION VALUE="Wrn">&nbsp;&nbsp;&nbsp;&nbsp;Wrn
-<OPTION VALUE="MPexcWrn">&nbsp;&nbsp;&nbsp;&nbsp;MP exc Wrn
-<OPTION VALUE="SNE">&nbsp;&nbsp;SNE
-<OPTION VALUE="WaI">&nbsp;&nbsp;&nbsp;&nbsp;W&amp;I
-<OPTION VALUE="SNEexcWaI">&nbsp;&nbsp;&nbsp;&nbsp;SNE exc W&amp;I
-<OPTION VALUE="D">D
-<OPTION VALUE="DMoj">&nbsp;&nbsp;DMoj
-<OPTION VALUE="DMojexcDMtns">&nbsp;&nbsp;&nbsp;&nbsp;DMoj exc DMtns
-<OPTION VALUE="DMtns">&nbsp;&nbsp;&nbsp;&nbsp;DMtns
-<OPTION VALUE="DSon">&nbsp;&nbsp;DSon
-</select>
-<INPUT type=submit value="Submit bioregion">
-<!-- <INPUT TYPE=CHECKBOX NAME="NO">Natives only-->
-
-</FORM>
-</td> 
-</tr>
-</table>
+        <input type="submit" value="Submit bioregion" style="margin-top: 0.5Krem; padding: 0.75rem 1.5rem; background-color: #003366; color: #fff; font-size: 1rem; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; min-height: 44px; min-width: 44px;">
+    </div>
+</form>
+<!--What changed and why:-->
+<!--name="input_region": Changed from name=region to match the $input_region variable expected by your PHP script.-->
+<!--Explicit <label for="region-select">: WCAG 2.2 requires all form controls to have an accessible label so screen readers can announce what the dropdown is for.-->
+<!--Touch Targets (min-height: 44px): The submit button and dropdown box are styled to be at least 44x44 pixels, satisfying WCAG mobile target sizing rules.-->
 </ol>
 
 <h2>Retrieve names from eFlora</h2>
@@ -147,7 +149,7 @@
 
 		<tr>
 		<td valign="top"  >
-			<FORM action="/cgi-bin/eflora/get_JM_name_data" method=post>
+			<FORM action="/cgi-bin/eflora/get_JM_name_data" method="GET">
 			<P>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 			<SELECT NAME="fields" size=16 multiple>
 <OPTION VALUE="0" SELECTED>All data</option>

@@ -27,7 +27,6 @@ $db = null;
 	$TaxonName = str_replace(chr(0),"", $TaxonName);  #NULL BYTES
 	$TaxonName = trim($TaxonName, $character_mask = "\t\n\r\0\x0B");
 	
-	//$TaxonName = preg_replace("+", " ", $TaxonName);
 	$TaxonName = preg_replace("/[^A-Za-z-\s+]/", "", $TaxonName);
 
 //prep value for searching
@@ -57,7 +56,6 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 					//georeferenceRemarks
 	if(!empty($TaxonID))  {
 
-//$sql = "SELECT ID, TaxonID, ScientificName, TaxonAuthor, FormattedDisplayName, CommonName, Status, TJM2Author, ScientificEditor, Habit, PlantBody, Stem, SterileStem, FertileStem, Leaf, Spines, Inflorescence, StaminateHead, RayOrPistillateFlower, PistillateHead, StaminateInflorescence, PistillateOrBisexualInflorescence, PistillateInflorescence, Spikelet, FertileSpikelet, SterileSpikelet, DistalSpikelet, CentralSpikelet, LateralSpikelet, StaminateSpikelet, PistillateSpikelet, Flower, StaminateFlower, PistillateFlower, RayFlower, DiskFlower, Cone, PollenCone, SeedCone, BisexualFlower, Fruit, Seed, Sporangia, SporangiumCase, MaleSporangiumCase, FemaleSporangiumCase, Spores, Chromosomes, Ecology, RarityStatus, Elevation, BioregionalDistribution, OutsideCA, SpeciesInGenus, GeneraInFamily, Etymology, Toxicity, Synonyms, UnabridgedSynonyms, Reference, UnabridgedReference, Note, UnabridgedNote, FloweringTime, FloweringTimeCode, FruitingTime, Weediness, IsTerminalTaxon, HasKey, RevisionNumber, RevisionDate, DistCode 
 		$sql = "SELECT t.*, t.taxonID AS TID, tax.sortID FROM eflora_taxa t JOIN eflora_taxonomy tax ON t.TaxonID = tax.TaxonID WHERE t.TaxonID=".$TaxonID." ";
 
 //BEGIN temporary bug fix lines to add when needed
@@ -493,12 +491,13 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 				$Reference = null;
 			}
 	
-			if (!empty($row['UnabridgedReference'])){
-				$UnabridgedReference = $row['UnabridgedReference'];
-			}
-			else{
-				$UnabridgedReference = null;
-			}
+			//UnabridgedReference field has been retired
+			//if (!empty($row['UnabridgedReference'])){
+			//	$UnabridgedReference = $row['UnabridgedReference'];
+			//}
+			//else{
+			//	$UnabridgedReference = null;
+			//}
 	
 			if (!empty($row['Note'])){
 				$Note = $row['Note'];
@@ -534,10 +533,6 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 			else{
 				$FruitingTime = null;
 			}
-	
-	//$ConingTime = $row['ConingTime']; 
-	//Remove this as there is no lines with this information
-	//It has never been successfully printing online and it would be a duplicate of the data in the notes anyway
 	
 			if (!empty($row['Weediness'])){
 				$Weediness = $row['Weediness'];
@@ -621,8 +616,6 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 	}
 	elseif(!empty($TaxonName))  {
 
-//$sql = "SELECT ID, TaxonID, ScientificName, TaxonAuthor, FormattedDisplayName, CommonName, Status, TJM2Author, ScientificEditor, Habit, PlantBody, Stem, SterileStem, FertileStem, Leaf, Spines, Inflorescence, StaminateHead, RayOrPistillateFlower, PistillateHead, StaminateInflorescence, PistillateOrBisexualInflorescence, PistillateInflorescence, Spikelet, FertileSpikelet, SterileSpikelet, DistalSpikelet, CentralSpikelet, LateralSpikelet, StaminateSpikelet, PistillateSpikelet, Flower, StaminateFlower, PistillateFlower, RayFlower, DiskFlower, Cone, PollenCone, SeedCone, BisexualFlower, Fruit, Seed, Sporangia, SporangiumCase, MaleSporangiumCase, FemaleSporangiumCase, Spores, Chromosomes, Ecology, RarityStatus, Elevation, BioregionalDistribution, OutsideCA, SpeciesInGenus, GeneraInFamily, Etymology, Toxicity, Synonyms, UnabridgedSynonyms, Reference, UnabridgedReference, Note, UnabridgedNote, FloweringTime, FloweringTimeCode, FruitingTime, Weediness, IsTerminalTaxon, HasKey, RevisionNumber, RevisionDate, DistCode 
-		//Calochortus amabilis, for example
 		$sql = "SELECT t.*, t.taxonID AS TID, tax.sortID FROM eflora_taxa t JOIN eflora_taxonomy tax ON t.TaxonID = tax.TaxonID WHERE t.ScientificName LIKE '".$TaxonName."' ";
 //BEGIN temporary bug fix lines to add when needed
 //echo '<br>'.$sql.'<br>';
@@ -1057,12 +1050,12 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 				$Reference = null;
 			}
 	
-			if (!empty($row['UnabridgedReference'])){
-				$UnabridgedReference = $row['UnabridgedReference'];
-			}
-			else{
-				$UnabridgedReference = null;
-			}
+			//if (!empty($row['UnabridgedReference'])){
+			//	$UnabridgedReference = $row['UnabridgedReference'];
+			//}
+			//else{
+			//	$UnabridgedReference = null;
+			//}
 	
 			if (!empty($row['Note'])){
 				$Note = $row['Note'];
@@ -1098,10 +1091,6 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 			else{
 				$FruitingTime = null;
 			}
-	
-	//$ConingTime = $row['ConingTime']; 
-	//Remove this as there is no lines with this information
-	//It has never been successfully printing online and it would be a duplicate of the data in the notes anyway
 	
 			if (!empty($row['Weediness'])){
 				$Weediness = $row['Weediness'];
@@ -1230,7 +1219,6 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 //    echo $key."<br>";
 //}
 //END temp bug fix lines
-				// if (!empty($row(['TaxonID'])){    jg commented out
 				if (!empty($row['TaxonID'])){
 					$previousTaxonID = $row['TaxonID'];
 				}
@@ -1281,7 +1269,6 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 //    echo $key."<br>";
 //}
 //END temp bug fix lines
-				// if (!empty($row(['TaxonID'])){    jg commented out
 				if (!empty($row['TaxonID'])){
 					$nextTaxonID = $row['TaxonID'];
 				}
@@ -1313,7 +1300,7 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 				$sql.= ", f.PistillateSpikelet, f.Flower, f.StaminateFlower, f.PistillateFlower, f.RayFlower, f.DiskFlower";
 				$sql.= ", f.Cone, f.PollenCone, f.SeedCone, f.BisexualFlower, f.Fruit, f.Seed, f.Sporangia, f.SporangiumCase";
 				$sql.= ", f.MaleSporangiumCase, f.FemaleSporangiumCase, f.Spores, f.Chromosomes, f.GeneraInFamily, f.Etymology";
-				$sql.= ", f.Toxicity, f.Synonyms, f.UnabridgedSynonyms, f.Note, f.UnabridgedNote, f.RevisionNumber";
+				$sql.= ", f.Toxicity, f.Synonyms, f.UnabridgedSynonyms, f.Reference, f.Note, f.UnabridgedNote, f.RevisionNumber";
 				$sql.= ", f.RevisionDate, f.HasKey";
 				$sql.= " from eflora_taxonomy t, eflora_taxa f";
 				$sql.= " WHERE t.TaxonID=".$TID." AND t.FamilyID=f.TaxonID";
@@ -1733,12 +1720,12 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 					$FamReference = null;
 				}
 		
-				if (!empty($row['UnabridgedReference'])){
-					$FamUnabridgedReference = $row['UnabridgedReference'];
-				}
-				else{
-					$FamUnabridgedReference = null;
-				}
+				//if (!empty($row['UnabridgedReference'])){
+				//	$FamUnabridgedReference = $row['UnabridgedReference'];
+				//}
+				//else{
+				//	$FamUnabridgedReference = null;
+				//}
 		
 				if (!empty($row['Note'])){
 					$FamNote = $row['Note'];
@@ -1849,7 +1836,7 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 				$sql.= ", g.PistillateSpikelet, g.Flower, g.StaminateFlower, g.PistillateFlower, g.RayFlower, g.DiskFlower";
 				$sql.= ", g.Cone, g.PollenCone, g.SeedCone, g.BisexualFlower, g.Fruit, g.Seed, g.Sporangia, g.SporangiumCase";
 				$sql.= ", g.MaleSporangiumCase, g.FemaleSporangiumCase, g.Spores, g.Chromosomes, g.Etymology";
-				$sql.= ", g.Toxicity, g.Synonyms, g.UnabridgedSynonyms, g.Note, g.UnabridgedNote, g.RevisionNumber";
+				$sql.= ", g.Toxicity, g.Synonyms, g.UnabridgedSynonyms, g.Reference, g.Note, g.UnabridgedNote, g.RevisionNumber";
 				$sql.= ", g.RevisionDate, g.HasKey";
 				$sql.= " from eflora_taxonomy t, eflora_taxa g";
 				$sql.= " WHERE t.TaxonID=".$TID." AND t.GenusID=g.TaxonID";
@@ -2275,12 +2262,12 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 					$GenReference = null;
 				}
 		
-				if (!empty($row['UnabridgedReference'])){
-					$GenUnabridgedReference = $row['UnabridgedReference'];
-				}
-				else{
-					$GenUnabridgedReference = null;
-				}
+				//if (!empty($row['UnabridgedReference'])){
+				//	$GenUnabridgedReference = $row['UnabridgedReference'];
+				//}
+				//else{
+				//	$GenUnabridgedReference = null;
+				//}
 		
 				if (!empty($row['Note'])){
 					$GenNote = $row['Note'];
@@ -2391,7 +2378,7 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 				$sql.= ", s.PistillateSpikelet, s.Flower, s.StaminateFlower, s.PistillateFlower, s.RayFlower, s.DiskFlower";
 				$sql.= ", s.Cone, s.PollenCone, s.SeedCone, s.BisexualFlower, s.Fruit, s.Seed, s.Sporangia, s.SporangiumCase";
 				$sql.= ", s.MaleSporangiumCase, s.FemaleSporangiumCase, s.Spores, s.Chromosomes, s.Etymology";
-				$sql.= ", s.Toxicity, s.Synonyms, s.UnabridgedSynonyms, s.Note, s.UnabridgedNote, s.RevisionNumber";
+				$sql.= ", s.Toxicity, s.Synonyms, s.UnabridgedSynonyms, s.Reference, s.Note, s.UnabridgedNote, s.RevisionNumber";
 				$sql.= ", s.RevisionDate, s.HasKey";
 				$sql.= " from eflora_taxonomy t, eflora_taxa s";
 				$sql.= " WHERE t.TaxonID=".$TID." AND t.SpeciesID=s.TaxonID";
@@ -2796,12 +2783,12 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 					$SpecReference = null;
 				}
 		
-				if (!empty($row['UnabridgedReference'])){
-					$SpecUnabridgedReference = $row['UnabridgedReference'];
-				}
-				else{
-					$SpecUnabridgedReference = null;
-				}
+				//if (!empty($row['UnabridgedReference'])){
+				//	$SpecUnabridgedReference = $row['UnabridgedReference'];
+				//}
+				//else{
+				//	$SpecUnabridgedReference = null;
+				//}
 		
 				if (!empty($row['Note'])){
 					$SpecNote = $row['Note'];
@@ -2974,34 +2961,38 @@ $hasMedia = (!empty($IllustrationFile) || !empty($RevisedFileName) || !empty($VI
 
 //START Reference pass down statements
 
-//$Ref is inherited from the next highest up. 
+//In the 2012-2025 Jepson eFlora, $Ref is inherited from the next highest up. 
+//In 2026 for Version 3, this is retired.  A reference is shown only if the treatment
+//entry has a reference.
 
-	if (!empty($Reference)){
-		$Ref = $Reference;
+	//if (!empty($Reference)){
+	//	$Ref = $Reference;
 	//there are no species references, genus reference is always passed down
-	}
-	elseif (!empty($GenReference)){
-		$Ref = $GenReference;
-	}
-	elseif (!empty($FamReference)){ 
-		$Ref = $FamReference;
-	}
-	else {
-		$Ref = null;
-	}
+	//}
+	//elseif (!empty($GenReference)){
+	//	$Ref = $GenReference;
+	//}
+	//elseif (!empty($FamReference)){ 
+	//	$Ref = $FamReference;
+	//}
+	//else {
+	//	$Ref = null;
+	//}
 
-	if (!empty($UnabridgedReference)){ 
-		$UnabRef = $UnabridgedReference;
+//In the 2012-2018 Jepson eFLora, this was also true for $UnabRef, Unabridged References
+	//Paissing down the family and genus Unabridged References was commented out in 2019. 
+	//the data can be found by clicking above, so why does it need to be displayed twice (although it is hidden by default)
+	//all carex species pages are very long because of the extra long unabridged reference in the genus page
+
+	//if (!empty($UnabridgedReference)){ 
+	//	$UnabRef = $UnabridgedReference;
 	//there are no species references, genus reference is always passed down
-	}
-	else {
-		$UnabRef = null;
-	}
+	//}
+	//else {
+	//	$UnabRef = null;
+	//}
 	//elseif (!empty($GenUnabridgedReference)){ $UnabRef = $GenUnabridgedReference;}
 	//elseif (!empty($FamUnabridgedReference)){ $UnabRef = $FamUnabridgedReference;}
-	//the old method is coomented out, but the genus description link and family description link already pass this information
-	//the data can be found by clikcing above, so why does it need to be displayed twice (although it is hidden by default)
-	//all carex species pages are very long because of the extra long unabridged reference in the genus page
 
 //END Reference pass down statements
 
@@ -3245,7 +3236,8 @@ document.addEventListener('DOMContentLoaded', function() {
 			if (!empty($FamUnabridgedNote)){ echo "<span class=\"blueTEXT\"><b>Unabridged Note:</b> {$FamUnabridgedNote}</span><br>";}
 			if (!empty($FamTJM2Author)){ echo "<b>eFlora Treatment Author:</b> {$FamTJM2Author}<br>";}
 			if (!empty($FamReference)){ echo "<b>Reference:</b> {$FamReference}<br>";}
-			if (!empty($FamUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$FamUnabridgedReference}</span><br>";}
+			//Unabridged Reference has been retired and merged
+			//if (!empty($FamUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$FamUnabridgedReference}</span><br>";}
 			if (!empty($FamScientificEditor)){ echo "<b>Scientific Editor:</b> {$FamScientificEditor}<br>";}
 				echo "</p>";
 		}
@@ -3314,7 +3306,8 @@ document.addEventListener('DOMContentLoaded', function() {
 			if (!empty($GenUnabridgedNote)){ echo "<span class=\"blueTEXT\"><b>Unabridged Note:</b> {$GenUnabridgedNote}</span><br>";}
 			if (!empty($GenTJM2Author)){ echo "<b>eFlora Treatment Author:</b> {$GenTJM2Author}<br>";}
 			if (!empty($GenReference)){ echo "<b>Reference:</b> {$GenReference}<br>";}
-			if (!empty($GenUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$GenUnabridgedReference}</span><br>";}
+			//Unabridged Reference has been retired and merged
+			//if (!empty($GenUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$GenUnabridgedReference}</span><br>";}
 			if (!empty($GenScientificEditor)){ echo "<b>Scientific Editor:</b> {$GenScientificEditor}<br>";}
 			echo "</p>";
 			
@@ -3465,7 +3458,8 @@ document.addEventListener('DOMContentLoaded', function() {
 						if (!empty($SpecUnabridgedNote)){ echo "<span class=\"blueTEXT\"><b>Unabridged Note:</b> {$SpecUnabridgedNote}</span><br>";}
 						if (!empty($SpecTJM2Author)){ echo "<b>eFlora Treatment Author:</b> {$SpecTJM2Author}<br>";}
 						if (!empty($SpecReference)){ echo "<b>Reference:</b> {$SpecReference}<br>";}
-						if (!empty($SpecUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$SpecUnabridgedReference}</span><br>";}
+						//Unabridged Reference has been retired and merged
+						//if (!empty($SpecUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$SpecUnabridgedReference}</span><br>";}
 						echo "</p>";
 					}
 					?>
@@ -3543,7 +3537,8 @@ document.addEventListener('DOMContentLoaded', function() {
 					if (!empty($SpecUnabridgedNote)){ echo "<span class=\"blueTEXT\"><b>Unabridged Note:</b> {$SpecUnabridgedNote}</span><br>";}
 					if (!empty($SpecTJM2Author)){ echo "<b>eFlora Treatment Author:</b> {$SpecTJM2Author}<br>";}
 					if (!empty($SpecReference)){ echo "<b>Reference:</b> {$SpecReference}<br>";}
-					if (!empty($SpecUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$SpecUnabridgedReference}</span><br>";}
+					//Unabridged Reference has been retired and merged
+					//if (!empty($SpecUnabridgedReference)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$SpecUnabridgedReference}</span><br>";}
 					echo "</p>";
 				}
 				?>
@@ -3676,8 +3671,12 @@ echo '</header>';
 		if (!empty($UnabridgedSynonyms)){ echo "<span class=\"blueTEXT\"><b>Unabridged Synonyms:</b> {$UnabridgedSynonyms}</span><br>";}
 		if (!empty($UnabridgedNote)){ echo "<span class=\"blueTEXT\"><b>Unabridged Note:</b> {$UnabridgedNote}</span><br>";}
 		if (!empty($JMAuthor)){ echo "<b>Jepson eFlora Author:</b> {$JMAuthor}<br>";}
-		if (!empty($Ref)){ echo "<b>Reference:</b> {$Ref}<br>";}
-		if (!empty($UnabRef)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$UnabRef}</span><br>";}
+		if (!empty($Reference)){ echo "<b>Reference:</b> {$Reference}<br>";}
+		//This is the pass-down reference variable, which has been retired
+		//if (!empty($Ref)){ echo "<b>Reference:</b> {$Ref}<br>";}
+		//This is the pass-down unabridged reference variable, which has been retired
+		//In addition, unabridged references have been retired, text-file wide.  All references show in the main reference field now.
+		//if (!empty($UnabRef)){ echo "<span class=\"blueTEXT\"><b>Unabridged Reference:</b> {$UnabRef}</span><br>";}
 		if (!empty($ScientificEditor)){ echo "<b>Scientific Editor:</b> {$ScientificEditor}<br>";}
 		echo "</p>";
  ?>
@@ -3886,17 +3885,6 @@ if ($hasMedia):
 
     <!-- Navigation & Index Bars -->
     <nav class="icpn-nav-block" aria-label="eFlora Navigation">
-		<!-- Index Section -->
-		<section class="index-footer-wrap">
-    		<div class="search-group">
-        		<nav class="icpn-index-container" aria-labelledby="alpha-title">
-            		<!-- Alphabetical Index -->
-            		<h3 id="alpha-title" style="margin-top: 0;">Alphabetical Index to eFlora accepted names and synonyms</h3>
-            		<div class="index-bar" style="margin-bottom: 10px;">
-            			<?php include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora_index_bar.html'); ?>
-        			</div>
-        		</nav>
-    		</div>
                 <!-- Standardized Horizontal Search Form -->
         <div class="search-centered-container">
             <form action="search_eflora.php" method="get" class="centered-form">
@@ -3913,9 +3901,7 @@ if ($hasMedia):
         </section>
     </nav>
 
-
-
-
+    
     <!-- CITATION -->
     <footer class="treatment-citation" style="margin-top:40px; padding: 20px; background: #eee; border-left: 5px solid var(--ef-blue);">
 	<p><strong>Citation for this treatment:</strong> 
@@ -3930,12 +3916,30 @@ if ($hasMedia):
         <p><strong>Citation for the whole project:</strong> Jepson Flora Project (eds.) <?php echo date("Y"); ?>, <em>Jepson eFlora</em>, https://herbariadb.berkeley.edu/eflora/, accessed on <?php echo date("F d, Y"); ?>.</p>
     </footer>
 
+
 <?php 
 	if (preg_match('/^[A-Za-z-]+aceae$|^[A-Za-z-]+$/', $ScientificName)) {
 	    // Your code here if it does NOT match
 echo "</div></main>";
 
+echo "<nav class=\"icpn-nav-block\" aria-label=\"eFlora Navigation\">";
+echo "<!-- Index Section -->";
+echo "<section class=\"index-footer-wrap\">";
+echo "<div class=\"search-group\">";
+echo "<nav class=\"icpn-index-container\" aria-labelledby=\"alpha-title\">";
+echo "<!-- Alphabetical Index -->";
+echo "<h3 id=\"alpha-title\" style=\"margin-top: 0;\">Alphabetical Index to eFlora accepted names and synonyms</h3>";
+echo "<div class=\"index-bar\" style=\"margin-bottom: 10px;\">";
+?>
 
+<?php include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora_index_bar.html'); ?>";
+
+<?php
+echo "</div>";
+echo "</nav>";
+echo "</div>";
+echo "</section>";
+echo "</nav>";
 
 echo "    <!-- SEPARATOR BAR HERE -->";
 echo "    <hr class=\"footer-separator\">";
@@ -5605,6 +5609,21 @@ $displayName = htmlspecialchars($ScientificName);
 
 </main>
 
+    <nav class="icpn-nav-block" aria-label="eFlora Navigation">
+		<!-- Index Section -->
+		<section class="index-footer-wrap">
+    		<div class="search-group">
+        		<nav class="icpn-index-container" aria-labelledby="alpha-title">
+            		<!-- Alphabetical Index -->
+            		<h3 id="alpha-title" style="margin-top: 0;">Alphabetical Index to eFlora accepted names and synonyms</h3>
+            		<div class="index-bar" style="margin-bottom: 10px;">
+            			<?php include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora_index_bar.html'); ?>
+        			</div>
+        		</nav>
+    		</div>
+        </section>
+    </nav>
+    
     <!-- SEPARATOR BAR HERE -->
     <hr class="footer-separator">
 

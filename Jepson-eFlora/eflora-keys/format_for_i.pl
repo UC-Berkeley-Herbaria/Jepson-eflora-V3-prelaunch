@@ -1,6 +1,7 @@
 #formatter for eFlora that expects input with expanded abbreviations
 
 use strict;
+use warnings;
 
 my ($LA,$LB,$LC,$LD,$LE,$LF,$LG);
 
@@ -97,19 +98,13 @@ next if $par =~ m/^CAPTION:/;
 #this is not accessible and has problems with mobile accessibility
 #unabridged and normals keys are indistriguishable in keybase and herbariadb
 
-#foreach(@all_pars){
-###################### KEYS ##########################
-#skip Astragalus tephrodes unabridged key lead
-next if $par =~ m/UNABRIDGED KEY LEAD: 29a\. Leaflets > 21/;
-next if $par =~ m/UNABRIDGED KEY LEAD: 29a' Leaflets <= 21/;
 
 $par =~ s/UNABRIDGED KEY LEAD: //g; 
-#delete the unabridged phrase; most of these have been renumbered
-#the color change will only show up in the eFlora; 
-#unabridged and normals keys are indistriguishable in keybase
+#delete the unabridged phrase; most of these have been removed
+#unabridged entires are been converted to normal entries now
 
 
-#foreach(@all_pars){
+#foreach my $par (@all_pars)
 ###################### KEYS ##########################
 		#if( m/^1\./ || m/^UNABRIDGED KEY/ || m/^Group \d+[A-Z]?[.:]/ || m/^Key to Groups/ || m/^Key to Groups Based Primarily on Flowering Material/|| m/^Key to Groups Based on Fruiting Material/|| m/^Key to Pistillate Plants/|| m/^Key to Staminate Plants/|| m/^Key to Vegetative Plants/ || m/^Group \d+ *\n/){
 		if( $par =~ m/^(1\.|UNABRIDGED KEY|Group \d+[A-Z]?[.:]|Key to Groups Based .+|Key to Groups|Key to Pistillate Plants|Key to Staminate Plants|Key to Vegetative Plants|Group \d+[ .:])/){
@@ -549,8 +544,11 @@ $key_name = $CODE_TO_NAME{$name_anchor};
 	}
 	else{
 		print ERR "KEY: $name_anchor\n\n";
-		print OUT $key_name."\t".$name_anchor."\n".$keybase."\n##########END OF KEY\n";
+		print OUT $key_name."\t".$name_anchor."\t".$TJM2_author."\t".$revision_number."\t".$revision_date."\n".$keybase."\n##########END OF KEY\n";
 	}
+
+
+
 
 
     foreach my $line (@keyvalues) {
@@ -768,6 +766,166 @@ print "2\n" if $name_anchor==76377;
 		while($par =~s/_/<i>/){
 			$par =~s/_/<\/i>/;
 		}
+
+
+		if (m/TJM15X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM14X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM13X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM12X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM11X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM10X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM9X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM8X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM7X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM6X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM5X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJM4X AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJMXXX AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJMXX AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif (m/TJMX AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		elsif($par =~/TJM2 AUTHOR: *(.+)/){
+			$TJM2_author = "$1"; 
+		}
+		else{
+			$TJM2_author = "Bruce G. Baldwin, Scientific Editor";
+		}
+
+
+	if (m/TJM15X AUTHOR:/){
+		$revision_number = "Revision 15";
+	}
+	elsif (m/TJM14X AUTHOR:/){
+		$revision_number = "Revision 14";
+	}
+	elsif (m/TJM13X AUTHOR:/){
+		$revision_number = "Revision 13";
+	}
+	elsif (m/TJM12X AUTHOR:/){
+		$revision_number = "Revision 12";
+	}
+	elsif (m/TJM11X AUTHOR:/){
+		$revision_number = "Revision 11";
+	}
+	elsif (m/TJM10X AUTHOR:/){
+		$revision_number = "Revision 10";
+	}
+	elsif (m/TJM9X AUTHOR:/){
+		$revision_number = "Revision 9";
+	}
+	elsif (m/TJM8X AUTHOR:/){
+		$revision_number = "Revision 8";
+	}
+	elsif (m/TJM7X AUTHOR:/){
+		$revision_number = "Revision 7";
+	}
+	elsif (m/TJM6X AUTHOR:/){
+		$revision_number = "Revision 6";
+	}
+	elsif (m/TJM5X AUTHOR:/){
+		$revision_number = "Revision 5";
+	}
+	elsif (m/TJM4X AUTHOR:/){
+		$revision_number = "Revision 4";
+	}
+	elsif (m/TJMXXX AUTHOR:/){
+		$revision_number = "Revision 3";
+	}
+	elsif (m/TJMXX AUTHOR:/){
+		$revision_number = "Revision 2";
+	}
+	elsif (m/TJMX AUTHOR:/){
+		$revision_number = "Revision 1";
+	}
+	else {
+		$revision_number = "TJM2 Hardcover, 2nd Edition";
+	}
+
+
+	if (m/TJM15X AUTHOR: .*/){
+		$revision_date = "2027";
+	}
+	elsif (m/TJM14X AUTHOR: .*/){
+		$revision_date = "2026";
+	}
+	elsif (m/TJM13X AUTHOR: .*/){
+		$revision_date = "2025";
+	}
+	elsif (m/TJM12X AUTHOR: .*/){
+		$revision_date = "2023";
+	}
+	elsif (m/TJM11X AUTHOR: .*/){
+		$revision_date = "2022";
+	}
+	elsif (m/TJM10X AUTHOR: .*/){
+		$revision_date = "2022";
+	}
+	elsif (m/TJM9X AUTHOR: .*/){
+		$revision_date = "2021";
+	}
+	elsif (m/TJM8X AUTHOR: .*/){
+		$revision_date = "2020";
+	}
+	elsif (m/TJM7X AUTHOR: .*/){
+		$revision_date = "2019";
+	}
+	elsif (m/TJM6X AUTHOR: .*/){
+		$revision_date = "2018";
+	}
+	elsif (m/TJM5X AUTHOR: .*/){
+		$revision_date = "2017";
+	}
+	elsif (m/TJM4X AUTHOR: .*/){
+		$revision_date = "2016";
+	}
+	elsif (m/TJMXXX AUTHOR: .*/){
+		$revision_date = "2015";
+	}
+	elsif (m/TJMXX AUTHOR: .*/){
+		$revision_date = "2014";
+	}
+	elsif (m/TJMX AUTHOR: .*/){
+		$revision_date = "2013";
+	}
+	elsif (m/TJM2 AUTHOR: .*/){
+		$revision_date = "2012";
+	}
+	else {
+		$revision_date = "2012";
+	}
+
+
+
+
 
 ######end of field processing
 
