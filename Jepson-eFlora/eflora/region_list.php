@@ -125,7 +125,7 @@ if ($result) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Scientific Name Search - Jepson eFlora</title> 
+    <title>Region List Search Page - eFlora Tools</title> 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Search California vascular plants by scientific name in the Jepson eFlora database.">
@@ -160,7 +160,7 @@ if ($result) {
     </nav>
 
     <h1 style="font-size: 2rem; color: #1a1a1a; margin-bottom: 1rem;">
-        Checklist for Jepson eFlora Region: <span aria-hidden="true"><?php echo htmlspecialchars($input_region, ENT_QUOTES, 'UTF-8'); ?></span>
+        Checklist for Jepson eFlora Region: <?php echo htmlspecialchars($input_region, ENT_QUOTES, 'UTF-8'); ?>
     </h1>
 
     <p style="font-size: 1.1rem; color: #333; margin-bottom: 2rem;">

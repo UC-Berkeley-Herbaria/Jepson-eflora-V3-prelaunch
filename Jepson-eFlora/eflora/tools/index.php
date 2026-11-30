@@ -122,7 +122,7 @@
             <option value="DSon">&nbsp;&nbsp;DSon</option>
         </select>
 
-        <input type="submit" value="Submit bioregion" style="margin-top: 0.5Krem; padding: 0.75rem 1.5rem; background-color: #003366; color: #fff; font-size: 1rem; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; min-height: 44px; min-width: 44px;">
+        <input type="submit" value="Submit bioregion" style="margin-top: 0.5rem; padding: 0.75rem 1.5rem; background-color: #003366; color: #fff; font-size: 1rem; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; min-height: 44px; min-width: 44px;">
     </div>
 </form>
 <!--What changed and why:-->
