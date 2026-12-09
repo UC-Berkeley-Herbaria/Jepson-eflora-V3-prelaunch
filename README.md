@@ -1,6 +1,6 @@
 **From Cradle to Grave:  Everything you never thought you needed to know about preparing and loading major revisions to the Jepson eFlora**  
 
-**Updated now ot include changes for the new herbariadb website**
+**Updated now to include changes for the new herbariadb website**
 
 Over the years, the updating process for adding major revisions to the eflora involve many more assets than just the eflora tables.
 
@@ -17,10 +17,13 @@ This has been incorporated above into the eflora\_keys update process.  If the f
 
 **Updating SMASCH TAXON IDS text file**
 
+**Updating the GEOJSON MAP files**
 
-**(OPTIONAL). Preparation for loading**  
-The updating process for the ICPN, eflora and the CCH are becoming even more linked as the synonymy files have been modified from 3 different assembly scripts to a single cumulative process.  Although the CCH does not yet use the entire eFlora synonymy table and vice versa, yellow flagging records on the CCH is dependent on an updated version of the HCODE files produced by updating the eFlora.  As a result, any major update to the ICPN or CCH, requires an update to the eFlora (especially if the distributions of any taxon have been changed).  
-But first, some useful general perl and vim scripts for modifying files:  
+**Updating and Verifying the Flatten perl module**
+
+
+
+Ssome useful general perl and vim scripts for modifying files:  
 1\. To compare the differences in output of any two file in a html format use vimdiff:  
 vimdiff  file01 file02 \-c TOhtml \-c 'w\! diff.html' \-c 'qa\!'
 
