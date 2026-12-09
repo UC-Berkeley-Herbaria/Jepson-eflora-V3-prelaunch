@@ -1,0 +1,315 @@
+**From Cradle to Grave:  Everything you never thought you needed to know about preparing and loading major revisions to the Jepson eFlora**  
+
+**Updated now ot include changes for the new herbariadb website**
+
+Over the years, the updating process for adding major revisions to the eflora involve many more assets than just the eflora tables.
+
+
+**Updating SMASCH TAXON IDS text file**
+
+**Updating icpn webpages and icpn eflora linkages**
+
+**Updating eFlora Errata files**  
+This has been incorporated above into the eflora\_keys update process.  If the file has been changed, the new errata file has to be copied to the end of generate\_errata.pl. Then the eflora keys loading has to be re-run.  
+**Updating CNPS rare plant linkages**
+
+**Updating Cal-IPC weediness linkages**
+
+**Updating SMASCH TAXON IDS text file**
+
+
+**(OPTIONAL). Preparation for loading**  
+The updating process for the ICPN, eflora and the CCH are becoming even more linked as the synonymy files have been modified from 3 different assembly scripts to a single cumulative process.  Although the CCH does not yet use the entire eFlora synonymy table and vice versa, yellow flagging records on the CCH is dependent on an updated version of the HCODE files produced by updating the eFlora.  As a result, any major update to the ICPN or CCH, requires an update to the eFlora (especially if the distributions of any taxon have been changed).  
+But first, some useful general perl and vim scripts for modifying files:  
+1\. To compare the differences in output of any two file in a html format use vimdiff:  
+vimdiff  file01 file02 \-c TOhtml \-c 'w\! diff.html' \-c 'qa\!'
+
+I use this to compare both the previous and the new eflora\_treatments file in order to actually see myself the changes people have made.  This helps me in interpreting the sanity script output.
+
+**1\.  Preparation Steps for Full Update**  
+	**1A. Check the eflora treatments file using sanity script**  
+1A-1. Pull down eflora\_treatments.txt and TJM2\_Errata.txt from the Box archive.  
+	\- copy it to the eflora\_database/input\_files/ directory  
+	  
+1A-2. Before processing the file, run the sanity checker on it.
+
+\$ perl sanity.pl eflora\_treatments.txt \> sanity\_error\_May2018.txt
+
+(Tiny changes, such as fixing spaces and dashes and punctuation and stuff can be fixed directly in the file. Any larger or semantic changes that would need to be errata must be brought to Nina's attention)
+
+1A-3.  examine output and fix the problems that are not labeled as "known false positives"  New false positives DO arise and have to be added to the appropriate section of the sanity script.  These false positives cannot be fixed in any meaningful way.
+
+NOTE: many scripts below have file data variables that need to be updated in order to use new files created from the newest eflora treatments file.  If this is not updated, then old data is passed through to the SQL tables.  This level of version control is used to compare output from previous versions in order to see if the changes are expected.  The current version and the previous version are diff'd to see changed and evaluate if the files and/or scripts have errors that are causing unexpected output.
+
+**1B.  Update ALL synonym text files**  
+NOTE:  Unfortunately, the way things are coded, in order to have the most updated hcode distribution for maps and the eFlora, one has to make a first pass refresh of the Interchange and eFlora files first.  This will update the files ICPN\_tax\_syns\_list.txt, EFLORA\_tax\_syns\_list.txt.  The third file,  
+tax\_syns\_to\_check, is manually updated with all newly found Not In EFlora (NIEF) names (this one is being retired as all the names here are being added to the ICPN).  The last file is static as no new names are being added to the CCH\_nomsyn hash file (these all come from CDL\_tax\_syns\_list\_2019.txt, which was created by the long, laborious process of splitting and re-formatting that hash to a usable text list; this is also being retired as all the names are being added to the ICPN).
+
+ changeto /Jepson\_Master/eflora/eflora\_keys/ directory.
+
+1B-1.  Run the eflora keys update procedures under section 2A 
+
+	There are no file date variables in this step that need to be updated.
+
+	\-this recreates accepted\_names.out which is needed in step 1B-3 below by the script   
+get\_ICPN\_synonym\_lists.pl
+
+changeto /Jepson\_Master/eflora/eflora\_database/ directory.
+
+1B-2.  Run the eflora database update procedures under section 2B steps 1 and 2 only.   
+	\-make\_distribution\_table.pl and make\_main\_table.pl require a new version of  tid\_accepted\_DIST\_STRING\_filedate.txt and tid\_accepted\_HCODE\_filedate.txt respectively in order to populate the SQL tables with changes.  However these are not created until step 1C below.  So this first time, the file\_date variable cannot be updated.  The new  EFLORA\_tax\_syns\_list.txt,   
+ accepted\_name\_list.txt and accepted\_ALL\_synonym\_list.txt need to be created at this stage by make\_synonymy\_table.pl and make\_main\_table.pl.  There is no other way to get new eFlora accepted name and synonymy changes available for make\_ICPN\_taxon\_lists and get\_HCODES without running these two scripts first.  After this step, the file\_date can be updated to the current desired upload date.
+
+NOTE: This last step finally creates the most up-to-date EFLORA\_tax\_syns\_list.txt synonym file and the comprehensive accepted\_names.out name file needed for the creation of the synonymy files needed for  get\_HCODES . The eFlora should not be refreshed online using the files created at this early stage.  At this stage, because get\_HCODES has not been run, old HCodes are still present in the sql loading files.  However, now that the synonym files have been updated, the new HCodes can be created for any new names missing in the previous tid\_accepted\_DIST\_STRING\_filedate.txt and tid\_accepted\_HCODE\_filedate.txt files. 
+
+changeto /Jepson\_Master/ICPN/ directory.  
+1B-3.  Run sh make\_ICPN\_taxon\_lists.sh  
+	1B-3-a. Runs perl get\_ICPN\_synonym\_lists.pl  
+\-extracts synonym lists from ICPN/input/icpn\_current.txt  
+\-output==\> ICPN\_tax\_syns\_list.txt  
+			\-this is the main list for all ICPN accepted and synonyms  
+			\-used by get\_all\_dist\_new.pl  
+			\-not all of these names and synonyms are in the eFlora  
+			\-quite a few ICPN status ranks are not in eFlora, even   
+			though they may be accepted names  
+		\-output=\> ICPN\_tax\_syns\_short.txt  
+			\-synonyms file with only those names with an accepted name line   
+			in ICPN\_current  
+			\-used by ?? or primarily for reference??  
+		\-output=\> IJM\_name\_list.txt  
+			\-this file was used in Dick Moe's version of make\_CDL\_KML.pl,   
+	            		which is used for the generation of KML Maps  
+			\-there are more accepted names here than are included in the   
+			 eFlora, so using this file now for this purpose is not optimal.  
+			\-replaced in some versions of make\_CDL\_KML.pl with another   
+			 generated file, accepted\_name\_list.txt.   
+		  
+		\- The eflora file, accepted\_names\_with\_tids.txt, is a large   
+		  file which could be used, but a small reference file was created   
+		 with all the eflora accepted name and their TID's for this use case.  
+		\- The eflora file, eFlora\_name\_list\_tids.txt, is the small   
+		custom file with Taxon IDs and accepted names only.  
+		\-see eflora step XX for how this file is created.  
+	  
+\-output=\> ICPN\_status\_list.txt  
+			\-this is a reference file listing all of the ICPN names and their ICPN status   
+			 ranks.  This is a more comprehensive list and not one that only lists   
+			species with eFlora pages (as has been generated for other files).  
+	  
+\-output=\> CPN\_out.txt  
+			\-for checking the processed ICPN text file  
+		\-output=\> IJM\_name\_list\_authors.txt  
+		\-output=\> CCH2\_ICPN\_accepted\_list.csv  
+		\-output=\> CCH2\_ICPN\_synonym\_list.txt  
+		\-output=\> ICPN\_TJM2\_synonym\_list.txt  
+		\-output=\> ICPN\_TJM\_synonym\_list.txt  
+		\-output=\> ICPN\_unresolved\_list.txt  
+		\-all of these taxa have no accepted names in the entry and   
+		cannot be assigned one  
+	  
+1B-3-b. Runs perl ../Jepson-eFlora/Synonymy/REV\_nomsyn\_file\_V3.pl
+
+\-output=\> taxon\_synonyms\_converted\_source  
+			\-this is a reference file listing all of the eflora, CCH, and ICPN names   
+and their ICPN status ranks.  This is a comprehensive list and not one that only lists   
+			species with eFlora and ICPN taxon pages.  Eventually this will be produced above   
+in the first step as all synonymy names with accepted names  will be in the ICPN.  
+	\-this step is needed to attach accepted names to all applicable synonyms.    
+	\-the get\_HCODE step then assigns an HCODE to all the names that have an eflora  
+ accepted name. The ICPN has accepted names that are not in the eFlora for one reason   
+or another.  These will never have HCODES and are skipped in later steps.
+
+NOTE: Steps 1B-3-a and 1B-3-b are run now to create the most up-to-date synonymy files.  The final data is not uploaded to the SQL tables at this stage  The Interchange should not be refreshed online using the files created at this early stage either.    
+	**1C. Update HCodes**  
+NOTE: The file dates for tid\_accepted\_HCODE\_filedate.txt and its variants are assigned to the todays date and not a manual assignment.  This is on purpose.  Too many times in the past flatten was changed, thereby changing hexcode of many taxa.  However, old tid files were often used by mistake for various reasons in the coding of the predecessors to the scripts in get\_HCODES.  1 day is enough time to make a new upload of the eflora using the current day's version of these tid Hcode files. Having this date limited causes the script to immediately stop, forcing the user to remember to do previous steps completely and create a new tid HCODE file for the current day's run.  In this way out of date or erroneous older HCODES are not passed on to the website mistakenly because the user forgot to do one of these earlier steps completely.  
+An example of this is that in step 2B-6, make\_distribution\_table.pl, prints to the screen multiple problem exception lines.  These may or may not be a problem.  Missing HCODES are also printed.  Before going onward, the user needs to check and resolve these issues in order for a map to be produced for these taxa.  It may take one or more days to correct these issues.  By the time flatten has been updated with new exceptions, the tid HCODES files have expired.  This forces the user to re-do this process from the start in order to recapture the new dist strings if the eflora\_treatments file has been modified and recapture the hcodes if flatten has been modified, which will change the hcodes present in the new tid HCODE files for potentially one or more taxa
+
+changeto /Jepson\_Master/eflora/YELLOW\_FLAGGING/ directory.  
+   
+1C-1.  Run get\_HCODES.sh    
+	echo "Finding DIST Strings for terminal taxa......"  
+\!c-1-a. Runs perl get\_DIST\_STRINGS.pl  
+		\-Finds DIST Strings for terminal taxa in the eflora file:
+
+\-output==\> tid\_accepted\_HCODE\_filedate.txt  
+\-this is the main list for all tids versus accepted names and HCodes		  
+	\-output==\> tid\_accepted\_DIST\_STRING\_filedate.txt  
+\-same as above but it has the text distribution strings you can use for verifying if flatten.md parsed the distribution as expected  
+	\-output==\> tnoan\_accepted\_DIST\_STRING\_filedate.txt  
+\-same as above but the first field is the "Taxon No Author Name" synonym name instead of the taxon ID (tid)  
+	\-output==\> tnoan\_accepted\_HCODE\_filedate.txt  
+		\-same thing as above but with HCODES  
+	Various scripts across the UCJEPS website have used TID's and others the TNOAN "stripped" taxon name.. It has been wholly inconsistent and I have worked to make it TIDS only in the MariaDB SQL versions because the TID's are the primary keys in the table used in queries and not the text name.
+
+NOTE:  Dick Moe's original Hcode process was broken from 2014 through 2018\.  The current get\_HCODES.sh cannot be run automatically.  Each script needs some pre-loading manual file data updating.  Although not ideal, the latest version is as close to a  completely fool-proof method as I have been able to develop.  The critical link in Dick's process used to be a hash file, nomsyn\_hcode\_hash, which was created by make\_nomsyn\_hcode.pl (now retired).  This script had not been updated since 2012-ish and used a hash file called "bioregion.hcode6".  This file also has not been updated since 2012-ish.  Also, how to recreate or update it was never documented.  There was no way to check if new data was successfully being passed on from one step to another.  Often, old data kept appearing in the output, no matter what eflora\_treatments file version was being used.  Part of this is that different files in different directories were made to do this over a decade without any standardization.  David Baxter never took steps to fix the duplication of resources in the various directories.  Instead, David setup an alternate process on the cynips server, which attached the yellow flag field to CDL\_DBM (this is the old has version of CCH, now retired) using the script "get\_all\_dist.pl"  This script has a number of versions depending if David ran it on Annie or on the local BIM or Herbaria4 (the now retired dev server machine that was in my office in 2016).  Unfortunately, all versions created a slightly different HCODE hash file.  Sometimes a text file of the HCODE versus the taxon name was used to patch the problem of the outdated "bioregion.hcode6" hash file.  One can definitely say Versioning has essentially been broken since 2014\.  This versioning problem created instances of phantom yellow flags with jepson regions assigned to taxa that were not present in the distribution strings in the eflora.  These phantoms could not be resolved between the eflora and CCH, depending on how the database was updated or what HCODE file was used.  Sometimes the maps on the right in the eFlora had different yellow flag regions than the habitat map on the left.    
+	It took me most of 2018  to create a primitive version that mostly fixed these issues.  The current process was further refined and developed during the pandemic in 2020-2022.  The version in use now  is not perfect, but it is a step in the right direction.  As a further step toward correcting this widespread critical problem, multiple perl scripts that do different steps of the process have been slowly created.  It produces one version, all in the same directory,  of the files needed by all synonymy and Hcode processes.
+
+1C-1 Addendum**. A Primer on the HCodes (distCodes or Hex Codes)**  
+The perl module flatten.pm (Modules directory) has functions which take the bioregion distribution strings as written in the eFlora raw file, and translates it to an array of 1's and 0's representing presence and absence in 35 bioregions. The code positions correspond to the bioregions as follows (zero-indexed):
+
+| 0 | CCo |
+| :---- | :---- |
+| 1 | CaRF |
+| 2 | CaRH |
+| 3 | n ChI |
+| 4 | s ChI |
+| 5 | DMoj |
+| 6 | DMtns |
+| 7 | DSon |
+| 8 | KR |
+| 9 | MP |
+| 10 | NCo |
+| 11 | NCoRH |
+| 12 | NCoRI |
+| 13 | NCoRO |
+| 14 | PR |
+| 15 | SCo |
+| 16 | SCoRI |
+| 17 | SCoRO |
+| 18 | SNE |
+| 19 | n SNF |
+| 20 | c SNF |
+| 21 | s SNF |
+| 22 | n SNH |
+| 23 | c SNH |
+| 24 | s SNH |
+| 25 | ScV |
+| 26 | SnBr |
+| 27 | SnFrB |
+| 28 | SnGb |
+| 29 | SnJV |
+| 30 | SnJt |
+| 31 | Teh |
+| 32 | WTR |
+| 33 | W\&I |
+| 34 | Wrn |
+
+Example: Calochortus albus  
+bioregion string: s CaRF, n\&c SN, CW, n ChI, TR, PR  
+PR \= PR exc SnJt, SnJt  
+TR \= WTR, SnGb, SnBr  
+n\&c SN \= n SNF, c SNF, n SNH, c SNH,  
+CW \= CCo, SnFrB, SCoRI, SCoRO  
+bioregions included: 0,1,3,14,16,17,19,20,22,23,26,27,28,30,32  
+binary representation: 11010000000000101101101100111010100  
+flatten.pm also has a subroutine called "get\_hcode", which encodes the 35 binary character string into a shorter hexidecimal representation (hcode \= hexidecimal code).   
+The gif maps on the ICPN and the eFlora pages use the hcode to determine which sections should be coloured in.  
+C. albus hex representation: 0b40db5c01  
+Dick's 2012 version of the eFlora passes this hcode value along somehow that David never figured out.  
+David's 2015 version translates the bioregion string into the hcode at the very beginning of the process. When the eFlora raw file is parsed out and loaded into the SQLite database, the bioregion information is recorded twice: one field holds the original bioregion string, to be displayed for humans to read; the other holds the hcode which is fed straight to the gif map scripts  
+The ICPN and the eflora use gif-drawing scripts to fill in the geographic distributions on the state map. draw\_jmap.pl (smaller version) and the eflora page uses new\_jmap.pl. new\_jmap.pl can take a URL variable "no\_legend=1" to hide the legend.
+
+**2\. Updating the eFlora**  
+	**2A. Updating eFlora Keys**   
+changeto /Jepson\_Master/eflora/eflora\_keys/ directory.	  
+**(done before updating the database, especially if any keys were changed)**  
+NOTE: The new version of these steps takes into account that a glossary expansion happens that tags keyword found in the glossary then attaches html links that define the keywords using text in the glossary plus images of morphology.  These are all attached to the text file of the keys.
+
+ 	There are no file date variables in this step that need to be updated.
+
+2A-1. Run sh make\_eflora\_keys.sh  
+	\- if the ICPN has changed, run an Interchange update first before the   
+	  eFlora  
+	\- this formats the species keys and creates other files not made in the   
+ 	  next section  
+	\- key are expanded using 'expand\_gloss\_new.pl' whenever the   
+	  glossary is updated.    
+	2A-1-a. Runs format\_for\_i.pl  
+		\-output==\>  IJM.hash  
+			\-the old eflora hash database, depreciated, however is still   
+			 created because some parts of the site may still use this file   
+			 for hidden tasks.  
+		  
+		\-output==\>  IJM\_key.hash  
+			\-the eflora key hash database, now retired
+
+		\-output==\>  IJM\_sequence.txt  
+			\-used by the eflora database script make\_taxonomy.pl   
+			\-the second most important file this script creates..    
+NOTE: The eFlora has to be refreshed before new data can be found online, but it requires some datafiles from the ICPN.  Refresh eflora keys and eflora database to create new synonymy files.  Then refresh ICPN again and load that version online. Then Finally, refresh the eflora keys and database for a second time, then load that version online.  There is currently no work around for this versioning loop error.  Many inconsistency errors in the ICPN and eFlora are due to not refreshing the files in this order.  
+	2A-1-b. Runs gloss\_subs\_expanded\_family\_keys.pl  
+	2A-1-c. Runs gloss\_subs\_expanded\_keys.pl  
+	2A-1-d. Runs format\_family\_key.pl  
+2A-1-e. Runs make\_family\_group\_keys.pl  
+	2A-1-f. Runs generate\_errata.pl  
+2A-1-g. Runs various keybase scripts that need all to be recoded for the new version of keybase (skipped currently)  
+	2A-1-h. Runs get\_summary\_stats.pl  
+	2A-1-i. Runs make\_toc\_page.pl  
+	
+
+	**2B. Updating eFlora Database**   
+changeto /Jepson\_Master/eflora/eflora\_database/ directory.
+
+2B-1. Run make\_main\_table.pl
+
+\$file\_date and \$load\_date has to be manually edited before running this script.  
+
+		\-output==\>  load\_eflora\_main.sql  
+			\-upload to MariaDB  
+		\-output==\>  accepted\_name\_list.txt  
+			\-used by synonymy script  
+		\-output==\>  accepted\_ALL\_synonym\_list.txt  
+\-used by synonymy script, 
+
+\-accepted\_name\_list.txt and accepted\_ALL\_synonym\_list.txt  
+had file\_date added in the past, but it is just not possible to date-version this file.   
+ It has to be accessible during the first run by the next script and by the  
+	  
+2B-2. Run  make\_synonymy\_table.pl
+
+\$file\_date and \$load\_date has to be manually edited before running this script.  
+
+		This needs accepted\_name\_list.txt from step 1 above.  
+			\-eFlora accepted names list
+
+		\-output==\>  load\_eflora\_synonymy\_table.sql  
+			\-upload to MariaDB  
+\-output==\>  EFLORA\_tax\_syns\_list.txt  
+			\-eFlora accepted names and distribution strings needed for get\_HCODES.sh		  
+\-output==\>  EFLORA\_tax\_syns\_list.txt  
+			\-eFlora accepted names and synonyms list  
+		\-output==\>  EFLORA\_tax\_syns\_list.txt  
+			\-eFlora names in the text and notes that are misapplied  
+			\-names no longer to be added as synonyms, although they   
+			used to be in previous versions, causing errors.  
+		\-output==\> eFlora accepted names and synonyms lists for external portals like CCH2
+
+2B-3. Run make\_keys\_table.pl
+
+\$load\_date has to be manually edited before running this script.  
+
+		\-input==\>  eflora\_keys/output/eflora\_keys\_expanded.html  
+			\-read here and converted  
+\-step 1 output==\>  eflora\_keys\_expanded\_combined.txt  
+			\-upload to MariaDB  
+		\-step 2 input==\>  eflora\_keys/output/eflora\_keys\_expanded\_combined.txt  
+			\-read here and converted  
+\-output==\>  load\_eflora\_keys.sql  
+			\-upload to MariaDB
+
+2B-4. Run make\_illustration\_table.pl
+
+\$load\_date has to be manually edited before running this script.  
+
+		\-output==\>  load\_eflora\_illustrations.sql  
+			\-upload to MariaDB  
+2B-5. Run make\_taxonomy\_table.pl
+
+ \$load\_date has to be manually edited before running this script.  
+
+		\-output==\>  load\_eflora\_taxonomy.sql  
+			\-upload to MariaDB
+
+2B-6. Run make\_distribution\_table.pl
+
+\$file\_date and \$load\_date has to be manually edited before running this script.  
+
+		\-input==\>  YELLOW\_FLAGGING/output/tid\_accepted\_HCODE\_file\_date.txt  
+			\-read here and converted  
+			\-the eflora distribution table needs the Bioreg Dist string converted to hexadecimal  
+\-input==\>  flatten.pm  
+\-converts variable Jepson region distributions to standardized, ordered list.  Each region on the list is given a 1 and the regions missing from the list are given a 0\.  The binary list is converted to hexadecimal in this script and output to the database via the script below. (see **A Primer on the HCodes above for a more complete description).**  
+NOTE: if there are any distribution changes in the eflora treatments file, they will not be passed down the first run.  The first run changes synonymy and accepted names and adds the new distribution codes to eflora\_database/output/EFLORA\_accepted\_dist.txt.  However this first run reads from tid\_accepted\_HCODE\_file\_date.txt, which is from the last full load.  In order to update this file, you have to run all the eflora steps here, then run YELLOW\_FLAGGING/get\_HCODES.sh.  This run harvests all the synonymy from ICPN, CCH, and eFlora, converts the newest accepted name text dist strings to hex codes (HCODE), then attaches a hcode to all of the synonyms  and  accepted names. tid\_accepted\_HCODE\_file\_date.txt has the synonym taxon ID's for linking to various data records, the eflora accepted name, and the HCODE.  After running this, you have to reload all of the eflora to get the following output to have the correct, new eflora distributions.
+
+\-output==\>  load\_eflora\_distributions.sql  
+			\-upload to MariaDB
