@@ -48,9 +48,9 @@
 
 
     <!-- warning link -->
-<div class="center-text" style="margin-top: 30px;">
-    <p style="font-weight: bolder; color: #5c3160;">&rarr; The Jepson eFlora has migrated to a new URL.  During this week, users may notice some features are not fully accessible.  Please continue to use the feedback link during this transition time.</p>
-</div>
+<!--<div class="center-text" style="margin-top: 30px;">-->
+<!--    <p style="font-weight: bolder; color: #5c3160;">&rarr; The Jepson eFlora has migrated to a new URL.  During this week, users may notice some features are not fully accessible.  Please continue to use the feedback link during this transition time.</p>-->
+<!--</div>-->
 
 
     <!-- Main Content Container -->

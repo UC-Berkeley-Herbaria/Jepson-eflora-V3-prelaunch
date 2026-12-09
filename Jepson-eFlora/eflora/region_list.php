@@ -1,7 +1,8 @@
 <?php
 // Enable strict error reporting for debugging (remove in production if necessary)
-error_reporting(E_ALL);
 ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 
 // 1. Database Connection via MySQLi
 // Replace with your actual host, username, password, and database name
@@ -12,9 +13,12 @@ $db = mysqli_connect($db_host, $db_user, $db_pw, $db_name);
 // Check connection
 if (!$db) {
     http_response_code(500);
-    @include('common/php/eflora-header.php'); // Fallback if header fails
+            echo '<!DOCTYPE html><html lang="en"><head><title>REGION LIST ERROR PAGE - Jepson eFlora</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">';
+ 			echo '<link href="/eflora/common/css/eflora-header.css" rel="stylesheet" type="text/css"><link href="/eflora/common/css/jepson-main.css" rel="stylesheet" type="text/css"></head><body>';
+            include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora-header.php'); 
     echo '<main id="main-content"><div style="padding: 2rem;"><p>Database connection error. Please try again later.</p></div></main>';
-    @include('common/php/eflora-footer.php');
+            include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora-footer.php');
+            echo '</body></html>';
     exit;
 }
 
@@ -22,7 +26,8 @@ if (!$db) {
 mysqli_set_charset($db, 'utf8mb4');
 
 // 2. Sanitize and Get Input Region
-$input_region = isset($_POST['input_region']) ? trim($_POST['input_region']) : (isset($_GET['input_region']) ? trim($_GET['input_region']) : '');
+$input_region = isset($_POST['input_region']) ? trim($_POST['input_region']) : (isset($_GET['input_region']) ? trim($_GET['input_region']) : (isset($_REQUEST['region']) ? trim($_REQUEST['region']) : ''));
+
 
 // Establish lowest level array and hierarchy
 $lowest_level_array = array("CCo", "CaRF", "CaRH", "nChI", "sChI", "DMojexcDMtns", "DMtns", "DSon", "KR", "MPexcWrn", "NCo", "NCoRH", "NCoRI", "NCoRO", "PRexcSnJt", "SCo", "SCoRI", "SCoRO", "SNEexcWaI", "nSNF", "cSNF", "sSNF", "nSNH", "cSNH", "sSNH", "ScV", "SnBr", "SnFrB", "SnGb", "SnJV", "SnJt", "Teh", "WTR", "WaI", "Wrn");
@@ -71,14 +76,17 @@ if (in_array($input_region, $lowest_level_array, true)) {
         case "D":    $region_array = $D; break;
         case "CA_FP":$region_array = $CA_FP; break;
         default:
-            include('header.php'); 
+            echo '<!DOCTYPE html><html lang="en"><head><title>REGION LIST ERROR PAGE - Jepson eFlora</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">';
+ 			echo '<link href="/eflora/common/css/eflora-header.css" rel="stylesheet" type="text/css"><link href="/eflora/common/css/jepson-main.css" rel="stylesheet" type="text/css"></head><body>';
+            include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora-header.php'); 
             echo '<main id="main-content" tabindex="-1">';
             echo '<div class="eflora-container" style="padding: 2rem; max-width: 800px; margin: 0 auto;">';
             echo '<h1 style="color: #b30000; font-size: 1.75rem;">Invalid Region Selected</h1>';
             echo '<p>Input region "<strong>' . htmlspecialchars($input_region, ENT_QUOTES, 'UTF-8') . '</strong>" is not valid.</p>';
             echo '<p><a href="/eflora/tools/" style="padding: 0.75rem 1.5rem; background-color: #0056b3; color: #fff; text-decoration: none; border-radius: 4px; display: inline-block; min-height: 44px;">Return to the eFlora tools page</a></p>';
             echo '</div></main>';
-            include('footer.php');
+            include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora-footer.php');
+            echo '</body></html>';
             mysqli_close($db);
             exit;
     }
@@ -197,3 +205,7 @@ mysqli_close($db);
 //Standardized Footer 
 include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora-footer.php');
 ?>
+
+
+</body>
+</html>

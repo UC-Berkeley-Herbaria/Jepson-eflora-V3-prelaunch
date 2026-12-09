@@ -3142,9 +3142,6 @@ document.addEventListener('DOMContentLoaded', function() {
     </header>
 
     <!-- warning link -->
-<div class="center-text" style="margin-top: 30px;">
-    <p style="font-weight: bolder; color: #5c3160;">&rarr; The <i>Jepson eFlora</i> has migrated to a new URL.  During this week, users may notice some features are not fully accessible.  Please continue to use the feedback link during this transition time.</p>
-</div>
 
 
     <!-- return home link -->
@@ -3932,7 +3929,7 @@ echo "<h3 id=\"alpha-title\" style=\"margin-top: 0;\">Alphabetical Index to eFlo
 echo "<div class=\"index-bar\" style=\"margin-bottom: 10px;\">";
 ?>
 
-<?php include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora_index_bar.html'); ?>";
+<?php include($_SERVER['DOCUMENT_ROOT'].'/eflora/common/php/eflora_index_bar.html'); ?>
 
 <?php
 echo "</div>";
