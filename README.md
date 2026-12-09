@@ -1,8 +1,32 @@
-**From Cradle to Grave:  Everything you never thought you needed to know about preparing and loading major revisions to the Jepson eFlora**  
 
-**Updated now to include changes for the new herbariadb website**
+# From Cradle to Grave:  Everything you never thought you needed to know about preparing and loading major revisions to the Jepson eFlora 
 
-Over the years, the updating process for adding major revisions to the eflora involve many more assets than just the eflora tables.
+## Updated now to include changes for the new herbariadb website
+
+
+
+
+Over the years, the updating process for adding major revisions to the eflora involved creating an ever increasing number  of text file assets than just the eflora treatments file.  All of these assets will need to be loaded to mariaBD and used in some fashion by the new UI.  When the eflora_tratments file is retired, these text file assets will also be retired.  However their content will need to be access by the main eflora table and the eflora editors will need to be able to add new entires as well as edit old ones.
+
+Step 1.
+**Updating SMASCH TAXON IDS text file**
+
+Prior to 2023, the new names needing added to `smasch_taxon_ids.txt` were extracted directly from `eflora_treatments.txt` and `icpn_current.txt` by their respective `sanity.pl` perl scripts.  The names without codes would output to screen and the TE would then need to edit `smasch_taxon_ids.txt` to add the new names.  This means that at the very last step before performing all of the make table scripts, the technical editor (TE; currently Jason Alexander) had to add all the ID's so that the main eflora table had an ID for every new taxon page.
+
+Step 2.
+**icpn text file conventions and recent major modifications**
+
+Prior to 2023, the only person who was allowed to edit the contents of the main icpn text file `icpn_current.txt` was Tom Rosatti, the ICPN editor (IE).  The Jepson eflora editors and staff (JE) have to provide the IE with all the new names being added to the next revision.  These names need to have at least a basic icpn entry before the eflora revision is uploaded to the website.  Otherwise search results and the icpn links in `eflora_display.php` will be broken.  
+
+Tom would not always get the new names into the icpn before the revision deadline.  As a result, the TE, would need to make dummy records for all of the new names in `eflora_treatments.txt` that are not in `icpn_current.txt`.  From 2016 until 2023, over 200 dummy records and synonymy error fixes were added to the icpn loading script by the TE to temporarily fix these issues for online display.  A few here and there were given to Tom on a case by case basis when he had time to fix general errors.  Since Tom was retired and only worked par time, a very small percentage of these problems were fixed before he left the project in early 2024.
+
+
+
+
+**eflora text file conventions and recent major modifications**
+
+
+
 
 
 **Updating SMASCH TAXON IDS text file**
@@ -21,6 +45,15 @@ This has been incorporated above into the eflora\_keys update process.  If the f
 
 **Updating and Verifying the Flatten perl module**
 
+
+
+
+# This is an H1 Heading (Typically used for main titles)
+## This is an H2 Heading (Major sections)
+### This is an H3 Heading (Sub-sections)
+#### This is an H4 Heading
+##### This is an H5 Heading
+###### This is an H6 Heading
 
 
 Ssome useful general perl and vim scripts for modifying files:  
@@ -123,6 +156,8 @@ in the first step as all synonymy names with accepted names  will be in the ICPN
 or another.  These will never have HCODES and are skipped in later steps.
 
 NOTE: Steps 1B-3-a and 1B-3-b are run now to create the most up-to-date synonymy files.  The final data is not uploaded to the SQL tables at this stage  The Interchange should not be refreshed online using the files created at this early stage either.    
+
+	
 	**1C. Update HCodes**  
 NOTE: The file dates for tid\_accepted\_HCODE\_filedate.txt and its variants are assigned to the todays date and not a manual assignment.  This is on purpose.  Too many times in the past flatten was changed, thereby changing hexcode of many taxa.  However, old tid files were often used by mistake for various reasons in the coding of the predecessors to the scripts in get\_HCODES.  1 day is enough time to make a new upload of the eflora using the current day's version of these tid Hcode files. Having this date limited causes the script to immediately stop, forcing the user to remember to do previous steps completely and create a new tid HCODE file for the current day's run.  In this way out of date or erroneous older HCODES are not passed on to the website mistakenly because the user forgot to do one of these earlier steps completely.  
 An example of this is that in step 2B-6, make\_distribution\_table.pl, prints to the screen multiple problem exception lines.  These may or may not be a problem.  Missing HCODES are also printed.  Before going onward, the user needs to check and resolve these issues in order for a map to be produced for these taxa.  It may take one or more days to correct these issues.  By the time flatten has been updated with new exceptions, the tid HCODES files have expired.  This forces the user to re-do this process from the start in order to recapture the new dist strings if the eflora\_treatments file has been modified and recapture the hcodes if flatten has been modified, which will change the hcodes present in the new tid HCODE files for potentially one or more taxa
