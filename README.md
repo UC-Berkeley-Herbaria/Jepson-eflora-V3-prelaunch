@@ -21,7 +21,7 @@ A regular culling of accidental duplicate numbers and duplicate names was instit
 After October 2026, all new taxon ids have to be entered into the `eflora_name_ids` table in MariaDB when a new name is added to `icpn_current.txt` for the new revision. The new table does not allow duplicate numbers or names.  `smasch_taxon_ids.txt` is now considered retired. 
 
 
-### Step 2. **`icpn_current.txt` conventions and recent major modifications**
+### Step 2. **`icpn_current.txt` history and major modifications**
 
 The ICPN  was designed in to be the primary synonymy and accepted name reference table for the entire Jepson eFlora.  The interconnectivity between the hash tables was insurance that the eflora pages and the ICPN pages would never break. After 2014, when the eflora was converted to a php website with a SQLite3 database, that linkage was broken. The SQLite3 database could not easily reference the ICPN hash table.  The ICPN perl scripts did not even know the SQLite3 version of the eFlora existed.   The ICPN was left for over a decade in a state of decay.  As a result, the eFlora became the primary reference database, even though by design it did not include all known synonyms of any one particular taxon.  Between 2013 and 2026, the ICPN continued to reference the 2013 version of the eflora hash table that, over time, diverged from what was actually online in the Jepson eFlora.  With each revision, more links were being broken in the ICPN.  By 2023, that divergence was very noticeable and people started to regularly complain about broken links to the eFlora in the ICPN.
 
@@ -29,10 +29,13 @@ Prior to 2023, the only person who was allowed to edit the contents of the main 
 
 Tom would not always get the new names into the icpn before the revision deadline.  As a result, the TE would need to make dummy records for all of the new names in `eflora_treatments.txt` that are not in `icpn_current.txt`.  From 2016 until 2023, over 1000 dummy records and synonymy error fixes were added to the icpn loading script by the TE to temporarily fix these issues for online display.  A few here and there were given to Tom on a case by case basis when he had time to fix general errors.  Since Tom was retired and only worked part time, a very small percentage of these problems were fixed before he left the project in early 2024.
 
+The `cch_synonmy` table was first developed as a hash table that corrected synonymy for the 2003-2018 CCH website.  It was developed in parallel with icpn but contained 15,000+ more synonyms than the eflora or icpn combined.  
+
+When CCH1 was retired in 2024, the TE started processing the `cch_synonymy` table into sections in order to add all those synonyms to the icpn.
 
 
 
-**`eflora_treatments.txt` conventions and recent major modifications**
+**`eflora_treatments.txt` history and major modifications**
 
 
 
