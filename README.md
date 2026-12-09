@@ -4,19 +4,15 @@
 ## Updated now to include changes for the new herbariadb website
 
 
+When the ICPN and Jepson eFlora were first developed as BerkeleyDB hash tables and published online with perl scripts, they were interconnected by design.  The various perl scripts accessed each hash table to find the information needed for the page being accessed.  After 2014, when the eflora was converted to a php website with a SQLite3 database, that linkage was broken.  After that time, loading new revisions online only required `errata.txt`, `smasch_taxon_ids.txt`, and `eflora_treatments.txt` to be processed.   Over the years, the updating process became more complex as problems were reported by users.  Fixing those issues  involved creating an ever increasing number text file assets than overwrote or ammended the content of the primary eflora treatments text file, `eflora_treatments.txt`.  All of these assets will need to be loaded to mariaBD and used in some fashion by the new UI.  When `eflora_treatments.txt` is retired, these text file assets will also be retired.  However their content will need to be accessed by the main eflora table and the eflora editors will need to be able to add new entires as well as edit old ones.
 
-
-Before 2018, the eflora was independent of the ICPN and the CCH databases.  Loading new revisions online only required `errata.txt`, `smasch_taxon_ids.txt`, and `eflora_treatments.txt` to be processed.   Over the years, the updating process became more complex as  problems were reported by users.  Fixing those issues  involved creating an ever increasing number text file assets than overwrote or ammended the content of `eflora_treatments.txt`.  All of these assets will need to be loaded to mariaBD and used in some fashion by the new UI.  When `eflora_treatments.txt` is retired, these text file assets will also be retired.  However their content will need to be accessed by the main eflora table and the eflora editors will need to be able to add new entires as well as edit old ones.
-
-### Step 1. **Updating SMASCH TAXON IDS text file**
+### Step 1. **Updating `smasch_taxon_ids.txt`**
 
 Prior to 2023, new names that needed to be added to `smasch_taxon_ids.txt` were extracted directly from `eflora_treatments.txt` and `icpn_current.txt` by their respective `sanity.pl` perl scripts.  The names without codes would output to screen and the technical editor (TE; currently Jason Alexander) would then need to edit `smasch_taxon_ids.txt` to add the new names.  This means that at the very last step before performing all of the make table scripts, the TE had to add all the ID's so that the main eflora table had an ID for every new taxon page.  
 
 In the versions of the eflora loading scripts before 2018, it was actually possible to add names to the eflora that were not in `smasch_taxon_ids.txt`.  The sanity script would report to the user that the name was not found, but the TE could process through all the make table scripts and load the eflora anyway.  Names that were not found in `smasch_taxon_ids.txt` but were found in the `eflora_treatments.txt` were given temporary taxonID's.  Those temporary IDs were replaced as the new names were added to `smasch_taxon_ids.txt`.
 
-When the ICPN and Jepson eFlora were BerkeleyDB hash tables published online with perl scripts, there was an interconnectiveness between them.  After 2014, when the eflora was converted to a php website with a SQLite3 database, that linkage was broken.  Due to the lack of interconnectivity between the eFlora and the ICPN, it was possible to have links in the eflora that were attempting to access a non-existent taxon page in the ICPN (an vice-versa).  The ICPN link in the eFlora display page was never cross referenced with the ICPN hash DB to see if the page actually existed.  The ICPN continued to reference an old version of the eflora hash table that, over time, diverged from what was actually online.  With each revision, more links were being broken in the ICPN as the SQLite3 database and the 2013-era eflora hash table became more divergent.  By 2023, that divergence was very noticeable and people started to regularly complain about broken links to the eFlora in the ICPN.
-
-In addition, between 2006 and 2018, duplicate names in the `smasch_taxon_ids.txt` were never addressed.  So the eflora was loaded with the last taxonID found with a name in that file.  The eflora taxon page links were not very consistent each time the database was reloaded due to these issues.
+Between 2006 and 2018, duplicate names in the `smasch_taxon_ids.txt` were never addressed.  So the eflora was loaded with the last taxonID found with a name in that file.  The eflora taxon page links were not very consistent each time the database was reloaded due to these issues.
 
 After the TE took over the responsibilities of editing the ICPN in 2024, the Jepson eflora editors needed to provide a list of all the taxa being added and revised before the final treatments were provided to the TE (usually around December 1st).  The TE would then need to make basic `icpn_current.txt` records for all the new taxa and simultaneously make new records in `smasch_taxon_ids.txt`.  This preloading of the ICPN and the taxon ID's assured that once `eflora_treatments.txt` had all the new revisions added, all the new names were already present in `icpn_current.txt` and `smasch_taxon_ids.txt`. 
 
@@ -25,22 +21,23 @@ A regular culling of accidental duplicate numbers and duplicate names was instit
 After October 2026, all new taxon ids have to be entered into the `eflora_name_ids` table in MariaDB when a new name is added to `icpn_current.txt` for the new revision. The new table does not allow duplicate numbers or names.  `smasch_taxon_ids.txt` is now considered retired. 
 
 
-### Step 2. **ICPN text file conventions and recent major modifications**
+### Step 2. **`icpn_current.txt` conventions and recent major modifications**
 
-Prior to 2023, the only person who was allowed to edit the contents of the main icpn text file `icpn_current.txt` was Tom Rosatti, the ICPN editor (IE).  The Jepson eflora editors and staff (JE) have to provide the IE with all the new names being added to the next revision.  These names need to have at least a basic icpn entry before the eflora revision is uploaded to the website.  Otherwise search results and the icpn links in `eflora_display.php` will be broken.  
+The ICPN  was designed in to be the primary synonymy and accepted name reference table for the entire Jepson eFlora.  The interconnectivity between the hash tables was insurance that the eflora pages and the ICPN pages would never break. After 2014, when the eflora was converted to a php website with a SQLite3 database, that linkage was broken. The SQLite3 database could not easily reference the ICPN hash table.  The ICPN perl scripts did not even know the SQLite3 version of the eFlora existed.   The ICPN was left for over a decade in a state of decay.  As a result, the eFlora became the primary reference database, even though by design it did not include all known synonyms of any one particular taxon.  Between 2013 and 2026, the ICPN continued to reference the 2013 version of the eflora hash table that, over time, diverged from what was actually online in the Jepson eFlora.  With each revision, more links were being broken in the ICPN.  By 2023, that divergence was very noticeable and people started to regularly complain about broken links to the eFlora in the ICPN.
 
-Tom would not always get the new names into the icpn before the revision deadline.  As a result, the TE, would need to make dummy records for all of the new names in `eflora_treatments.txt` that are not in `icpn_current.txt`.  From 2016 until 2023, over 200 dummy records and synonymy error fixes were added to the icpn loading script by the TE to temporarily fix these issues for online display.  A few here and there were given to Tom on a case by case basis when he had time to fix general errors.  Since Tom was retired and only worked par time, a very small percentage of these problems were fixed before he left the project in early 2024.
+Prior to 2023, the only person who was allowed to edit the contents of the main icpn text file `icpn_current.txt` was Tom Rosatti, the ICPN editor (IE).  The Jepson eflora editors and staff (JE) provided the IE with all the new names being added to the next revision.  These names needed to have at least a basic icpn entry before the eflora revision is uploaded to the website.  If there is no icpn entry, search results and the icpn links in `eflora_display.php` will be broken.  
 
-
-
-
-**eflora text file conventions and recent major modifications**
+Tom would not always get the new names into the icpn before the revision deadline.  As a result, the TE would need to make dummy records for all of the new names in `eflora_treatments.txt` that are not in `icpn_current.txt`.  From 2016 until 2023, over 1000 dummy records and synonymy error fixes were added to the icpn loading script by the TE to temporarily fix these issues for online display.  A few here and there were given to Tom on a case by case basis when he had time to fix general errors.  Since Tom was retired and only worked part time, a very small percentage of these problems were fixed before he left the project in early 2024.
 
 
 
 
+**`eflora_treatments.txt` conventions and recent major modifications**
 
-**Updating SMASCH TAXON IDS text file**
+
+
+
+
 
 **Updating icpn webpages and icpn eflora linkages**
 
