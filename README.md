@@ -35,7 +35,47 @@ Another issue that was often noticed among eFlora users was the differences betw
 
 The maps in CCH would have these specimens because all the names from the original 1993 manual and all the names from the 2012 manual were added to the cch_synonymy table by Dick Moe.  Dick Moe also found many more synonyms via online synonymy portals like **Tropicos** than those listed in the icpn or the eflora.  Dick Moe created a cch synonymy hash table that listed a name plus all of the synonyms attributed to that name.  The CCH `nomsyn` and `taxsyn` were hash table that corrected synonymy for the 2003-2018 CCH website.  It was developed in parallel with icpn but contained 15,000+ more synonyms than the eflora or icpn combined.  So for many years, CCH had much more comprehensive specimen maps than the eFlora.  After each successive revision, the map differences become more stark and concerning for eflora users.  
 
-The next issue became ever more apparent overtime until complaints by users were so common that they could no longer be ignore.  The lack of a full time editor meant that only names and synonyms treated in the new revisions added to `eflora_treatments.txt` were fully treated and edited in the ICPN.  In addition to the `Current JFP synonyms` listing the backlogged synonyms that were not entered into the ICPN before the publishing of the book in 2012, there were many hundreds of synonyms added during the early phases of the Jepson Flora project that were not added to the book treatments.  These synonyms were fully investigated by eflora authors and fully annotated by Tom.  However, the accepted name was the one recognized at the time it was added to the ICPN.  The lack of a full time editor meant that there was not enough time to revise these pre-2012 synonyms when an accepted name was changed in `eflora_treatments.txt`.  The presence of accepted names in the ICPN that did not match the accepted name in the current eflora caused conflicts in the synonymy between the two site.  Because the ICPN hash table was not integrated with the new eflora synonymy table in the 2014-onward SQLite3 database, the ICPN slowly degraded in accuracy.  The old hash file that the ICPN accessed to display a link to eflora accepted names would generate broken links on the icpn taxon page.  Since the accepted name in the old eflora hash table was no longer an accepted name in the SQlite3 database, this linkages between the eflora and icpn displayed a broken link.  As more revisions were added to `eflora_treatments.txt` the conflicting synonymy and broken links became more apparent to users.  Eventually, the TE had to remove all of the linkages from the ICPN to the eflora by deleting the link to the 2013-era eflora hash table.
+The next issue became ever more apparent overtime until complaints by users were so common that they could no longer be ignored.  The lack of a full time editor meant that only names and synonyms treated in the new revisions added to `eflora_treatments.txt` were fully treated and edited in the ICPN.  In addition to the `Current JFP synonyms` listing the backlogged synonyms that were not entered into the ICPN before the publishing of the book in 2012, there were many hundreds of synonyms added during the early phases of the Jepson Flora project that were not added to the book treatments.  These synonyms were fully investigated by eflora authors and fully annotated by Tom.  However, the accepted name was the one recognized at the time it was added to the ICPN.  The lack of a full time editor meant that there was not enough time to revise these pre-2012 synonyms when an accepted name was changed in `eflora_treatments.txt`.  The presence of accepted names in the ICPN that did not match the accepted name in the current eflora caused conflicts in the synonymy between the two site.  Because the ICPN hash table was not integrated with the new eflora synonymy table in the 2014-onward SQLite3 database, the ICPN slowly degraded in accuracy.  The old hash file that the ICPN accessed to display a link to eflora accepted names would generate broken links on the icpn taxon page.  Since the accepted name in the old eflora hash table was no longer an accepted name in the SQlite3 database, this linkages between the eflora and icpn displayed a broken link.  As more revisions were added to `eflora_treatments.txt` the conflicting synonymy and broken links became more apparent to users.  Eventually, the TE had to remove all of the linkages from the ICPN to the eflora by deleting the link to the 2013-era eflora hash table.
+
+		(s/Geography: */SKIP-GEO: / ||
+		s/LINK: */SKIP-LINK: / ||
+		s/Variant [Ss]pelling: */SKIP-VS: / ||
+		s/Effort: */SKIP-EFFORT: / ||
+		s/AN: */SKIP-AN: / ||
+		s/Synchronization with TJM2: */SKIP-SYNC: / ||
+		s/Pending: */SKIP-PEND: / ||
+		s/[pP]roblem: */SKIP-PROB: / ||
+		s/[pP]revious JFP synonyms: */SKIP-PREVSYN: / ||
+		s/Synonyms not explicitly cited in TJM: */SKIP-PREVSYNCIT: / ||
+		s/Family: */FAM: / ||
+		s/Source: */SOURCE: / ||
+		s/Source ([a-z]): */SOURCE-$1: / ||
+		#s/Summary: */SUM: / ||
+		s/Notes on Publication of Name: */PUBNOTE: / ||
+		#s/KM citation: */KMC: / ||
+		s/Comments: */CT: / ||
+		s/Editorial Comments? ([0-9-]+): */Editorial Comments$1: / ||
+		s/Current Status Authority: */CurrentStatusAuthority: / ||
+		s/Current Status: /STATUS: / ||
+		s/Current Status Date: */CurrentStatusDate: / ||
+		s/Current [Nn]ame: */CurrentName: / ||
+		s/Correspondence: */Correspondence: / ||
+		s/Correspondence ([0-9]+): */Correspondence$1: / ||
+		#s/TJM synonyms: */TSYN: / ||
+		#s/TJM2 synonyms: */T2SYN: / ||
+		s/Current JFP [Ss]ynonyms?: */Current JFP Synonyms: / ||
+		s/TJM2 misapplied names?: */TJM2 misapplied names: / || #this line added to account for new tag
+		s/TJM misapplied names?: */TJM misapplied names: / || 
+		s/Current JFP [Mm]isapplied names?: */Current JFP misapplied names: / ||
+		#s/Literature: */RL: / ||
+		#s/Literature ([a-z]): */RL$1: / ||
+		#s/Recent Literature ([a-z]): */RL$1: / ||
+		s/Author [Nn]otes: /Author Notes: /  ||
+		s/Author Notes: /AN: /  ||
+		#s/Types Info: */TYPES: /) ||
+
+
+
 
 The only fix for all of these issues was to completely modernize the ICPN and bring it top to the level go the eflora.  A shared CCH-eFlora-ICPN synonymy table was the only solution to these issues.
 
