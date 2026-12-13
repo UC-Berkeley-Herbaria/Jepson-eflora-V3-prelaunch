@@ -33,64 +33,107 @@ One issue is the delay in getting the new names into the icpn before the revisio
 
 Another issue that was often noticed among eFlora users was the differences between the specimen distribution maps on the original CCH portal versus what specimens were shown on eflora maps.  As a result of these names being only in a new line field that was not parsed, many specimens from the CCH that were determined as these synonym names were not added to eflora maps.  After a major revision, if a frequently used old name was not added directly to `icpn_current.txt` or `eflora_treatments.txt` (authors are not required to list all synonyms for any particular taxon and have been known to drop a few from revision to revision), then the maps would drastically change after a revision is published. Many fewer specimens would be used to create maps in the eFlora due to its more limited synonymy list.  
 
-The maps in CCH would have these specimens because all the names from the original 1993 manual and all the names from the 2012 manual were added to the cch_synonymy table by Dick Moe.  Dick Moe also found many more synonyms via online synonymy portals like **Tropicos** than those listed in the icpn or the eflora.  Dick Moe created a cch synonymy hash table that listed a name plus all of the synonyms attributed to that name.  The CCH `nomsyn` and `taxsyn` were hash table that corrected synonymy for the 2003-2018 CCH website.  It was developed in parallel with icpn but contained 15,000+ more synonyms than the eflora or icpn combined.  So for many years, CCH had much more comprehensive specimen maps than the eFlora.  After each successive revision, the map differences become more stark and concerning for eflora users.  
+The maps in CCH would have these specimens because all the names from the original 1993 manual and all the names from the 2012 manual were added to the cch_synonymy table by Dick Moe.  Dick Moe also found many more synonyms via online synonymy portals like **Tropicos** than those listed in the icpn or the eflora.  Dick Moe created a cch synonymy hash table that listed a name plus all of the synonyms attributed to that name.  The CCH `nomsyn` and `taxsyn` were hash table that corrected synonymy for the 2003-2018 CCH website.  It was developed in parallel with icpn but contained 15,000+ more synonyms than the eflora or icpn combined.  So for many years, CCH had much more comprehensive specimen maps than the eFlora.  After each successive revision, the map differences become more stark and concerning for eflora users.
+
+The only fix these mapping issues was to completely modernize the ICPN and bring it top to the technical level of 
+the eflora.  A shared CCH-eFlora-ICPN synonymy table was the only solution to these issues.
+
+When CCH1 was retired in 2024, the TE created a `cch_synonymy` table  that was the reservoir that held all of the combined ICPN, eflora and pre-2018 CCH synonymy hash tables.  First, `nomsyn` and `taxsyn` were split the into sections in order to add all those synonyms to `cch_synonymy`. All of the names in the icpn were added followed by all the names in the eFlora.  The `cch_synonymy` was meant to be an intermediate stage resource.  Eventually all of these names needed to be added to `icpn_current.txt`.  The goal was to make the ICPN the taxonomic backbone of the entire eFlora and CCH.  
+
+In 2025, the names from the cch_synonymy table were processed into a basic format needed by `icpn_current.txt`.  These basic records need all of the minimum-level status categories added for it to be functional in the ICPN.  Between 2025 and 2026, over 8000 cch synonyms were added `icpn_current.txt`. Eventually the ICPN will entirely replace `cch_synonymy` as the taxonomic backbone of the eFlora maps.  At which time, the CCH1 database will rely on the 'icpn' table and `cch_synonymy` will be retired.
 
 The next issue became ever more apparent overtime until complaints by users were so common that they could no longer be ignored.  The lack of a full time editor meant that only names and synonyms treated in the new revisions added to `eflora_treatments.txt` were fully treated and edited in the ICPN.  In addition to the `Current JFP synonyms` listing the backlogged synonyms that were not entered into the ICPN before the publishing of the book in 2012, there were many hundreds of synonyms added during the early phases of the Jepson Flora project that were not added to the book treatments.  These synonyms were fully investigated by eflora authors and fully annotated by Tom.  However, the accepted name was the one recognized at the time it was added to the ICPN.  The lack of a full time editor meant that there was not enough time to revise these pre-2012 synonyms when an accepted name was changed in `eflora_treatments.txt`.  The presence of accepted names in the ICPN that did not match the accepted name in the current eflora caused conflicts in the synonymy between the two site.  Because the ICPN hash table was not integrated with the new eflora synonymy table in the 2014-onward SQLite3 database, the ICPN slowly degraded in accuracy.  The old hash file that the ICPN accessed to display a link to eflora accepted names would generate broken links on the icpn taxon page.  Since the accepted name in the old eflora hash table was no longer an accepted name in the SQlite3 database, this linkages between the eflora and icpn displayed a broken link.  As more revisions were added to `eflora_treatments.txt` the conflicting synonymy and broken links became more apparent to users.  Eventually, the TE had to remove all of the linkages from the ICPN to the eflora by deleting the link to the 2013-era eflora hash table.
 
-		(s/Geography: */SKIP-GEO: / ||
-		s/LINK: */SKIP-LINK: / ||
-		s/Variant [Ss]pelling: */SKIP-VS: / ||
-		s/Effort: */SKIP-EFFORT: / ||
-		s/AN: */SKIP-AN: / ||
-		s/Synchronization with TJM2: */SKIP-SYNC: / ||
-		s/Pending: */SKIP-PEND: / ||
-		s/[pP]roblem: */SKIP-PROB: / ||
-		s/[pP]revious JFP synonyms: */SKIP-PREVSYN: / ||
-		s/Synonyms not explicitly cited in TJM: */SKIP-PREVSYNCIT: / ||
-		s/Family: */FAM: / ||
-		s/Source: */SOURCE: / ||
-		s/Source ([a-z]): */SOURCE-$1: / ||
-		#s/Summary: */SUM: / ||
-		s/Notes on Publication of Name: */PUBNOTE: / ||
-		#s/KM citation: */KMC: / ||
-		s/Comments: */CT: / ||
-		s/Editorial Comments? ([0-9-]+): */Editorial Comments$1: / ||
-		s/Current Status Authority: */CurrentStatusAuthority: / ||
-		s/Current Status: /STATUS: / ||
-		s/Current Status Date: */CurrentStatusDate: / ||
-		s/Current [Nn]ame: */CurrentName: / ||
-		s/Correspondence: */Correspondence: / ||
-		s/Correspondence ([0-9]+): */Correspondence$1: / ||
-		#s/TJM synonyms: */TSYN: / ||
-		#s/TJM2 synonyms: */T2SYN: / ||
-		s/Current JFP [Ss]ynonyms?: */Current JFP Synonyms: / ||
-		s/TJM2 misapplied names?: */TJM2 misapplied names: / || #this line added to account for new tag
-		s/TJM misapplied names?: */TJM misapplied names: / || 
-		s/Current JFP [Mm]isapplied names?: */Current JFP misapplied names: / ||
-		#s/Literature: */RL: / ||
-		#s/Literature ([a-z]): */RL$1: / ||
-		#s/Recent Literature ([a-z]): */RL$1: / ||
-		s/Author [Nn]otes: /Author Notes: /  ||
-		s/Author Notes: /AN: /  ||
-		#s/Types Info: */TYPES: /) ||
+Before the 2012 edition of the Jepson Manual (TJM2) was published, the ICPN was edited by a suite of staff working on treatments.  All of the fields were regularly updated and very few names were left in an unfinished state.  Not all names changed between the last update of the 1993 edition of the Jepson Manual.  Many names only had a few field tags.  The ICPN was designed to be the TROPICOS-like backbone to the eFlora.  Therefore the ICPN was supposed to be the one-stop reference for all names applied to California plants.  After 2012, Tom was the only person left who edited the ICPN.  At the time, this may have seemed to be enough to keep the ICPN updated.  Over the next decade, many fields in the synonyms not treated in the eFlora became out of date compared to other sources online and the eFlora itself.  Other fields have lost a sense of purpose with all of the online synonymy resources currently available.  Clearly in the beginning of the ICPN, there were few online resources available.  The staff working on the Jepson Manual relied upon the ICPN to record information that was hard to find in print.  Over time, the ICPN was relied upon less and less as a resource to record this level of information and the fields became orphaned, with no newly added taxa having information added to these fields.  In the current online version of the ICPN on herbariaDB, the following fields have been dropped as being no longer relevant.  The data is archived on BOX if anyone seeks to know what was in a species entry at any one time in the past.  There is just no longer enough staff to keep these fields updated and in sync with information available in Tropicos and other online taxonomic databases.  The following list of fields are ones that are no longer displayed in the herbariadb version of the ICPN.  
+
+**1. Geography**
+THis field appears to have been a pre-eflora method to display information that is now in the eFlora Ecology and Geographic distribution fields.  The data in the eFlora is now the primary source for this information and this field not included in the ICPN database on herbariaDB
+
+**2. LINK**
+This field is a http  internet link to some relevant information on the web for the taxon within which it is included.  The LINK is not unique.  A taxon can have more than one LINK entry. Many of the website have gone dark that are included in this field.  It has never been updated to make sure all urls are current.  Also, the old http urls are insecure and present a security issue when displayed online.  LINK has been retired and not included in the ICPN database on herbariadb.
+
+**3. Variant Spelling**
+Variant Spelling is in conflict with the JFP Status rank **14, orthographic variant of name treated elsewhere is this index**  The TE found that there was no reason why some entries had full orthographic variant entry in the ICPN and others were included in this field.  All of the names in Variant Spelling have been given a JFP 14 status rank in the ICPN database on herbariadb.
+
+**4. Effort**
+Effort is an internal only note Tom and other would give to a taxon entry indicating wether or not there needed to be more investigation into an issue with the name.  The significance of this field has been lost over time.  All issues indicated by Effort lines have been resolved in the eflora. Effort has been retired and not included in the ICPN database on herbariadb.
+
+**5.  AN and Author Note(s)**
+The Author Notes field has been inconsistently applied over time to new entries in the ICPN, with and without capital N in Notes, with singular and plural Notes and an abbreviated AN instead of spelling it out fully.  In all cases these variants were used as a note that the author names in the above taxon line followed the abbreviations in Authors of Plant Names.  The process for checking this has passed fully from the ICPN to the eFlora.  The Jepson editors and staff check for author spellings before a major revision and do not check it again anymore for the ICPN.  This field has been retired. It not included in the ICPN database on herbariadb.
+
+**6. Synchronization with TJM2**
+This field was used as a housekeeping note to make sure TJM2 authors checked the ICPN versus the most recent treatment submitted for publication. This field has been retired. It is not included in the ICPN database on herbariadb.
+
+**7. Pending**
+This field was used by Tom as a note that he was still working on finding more information regarding a future name change.  That process has been entirely superseded by the Jepson Editors when evaluating treatments for the next revision. In addition, there are multiple JFP ranks for names that have a persistent pending status: 1c, PENDING; 1c, PENDING;1c, PENDING;1c, PENDING; and so forth.  All future pending and tentative names should be given a full entry and given one of the status ranks.  A future eflora revision will determine when the taxa with these PENDING ranks will have a formal status rank.
+
+**8. Previous JFP synonyms**
+This field generally contains a confusing mix of synonyms that should otherwise be in TJM synonyms or TJM2 synonyms.  Some taxa have the previous name that was a synonymy before a genus changed the accepted name to a name previously in synonymy.  Others have a list that seem to be a mix of all the synonyms from TJM, TJM2 and ones not yet added to the ICPN.  There are only 17 uses of this field tag.  All synonyms in this field are being added to the ICPN.  This field has been retired. It not included in the ICPN database on herbariadb.
+
+**9. Synonyms not explicitly cited in TJM**
+This field is like Previous JFP synonyms.  These names should have a full ICPN entry and not be added as a field tag in the accepted name entry.   There are only 2 uses of this field tag.  All synonyms in this field are being added to the ICPN.  This field has been retired. It is not included in the ICPN database on herbariadb. 
+
+**10.  Source ([a-z])**
+There is a confusing and sometimes non-linear series of Source A, Source B, Source C, etc field tags in the ICPN.  Most are followed by one or more Comments field tags.  An entry should only have a single Source line and a single Comments line.  To resolve this issue, the first chronological source is selected and made the Source field tag.  All others are combined into a long comments section, with each section attributed to the source corresponding to it. .  Once all entries have been converted, anything above the first source and first comment are now retired in the ICPN and no longer used. Only the First Source and the combined comments are included in the ICPN database on herbariadb. 
+
+**11.  Notes on Publication of Name**
+For most uses of this field tag, this is a citation of the original type publication of the name being treated.  FOr most new names in all revisions to the eFLora this field has not been used.  In the past it was undoubtedly useful to have a note on the publication name when that information was hard to find.  Most of these citations can now be found on Tropicos.  In addition, no one is assigned to keep these citations up to date.  The type publication can change over time due to evolution of taxonomic knowledge.  This field has become unreliable and is now retired.  It is not included in the ICPN database on herbariadb. 
+
+**12. KM citation**
+The field tag KM citation was only added when the Source was Kartesz & Meacham.  Other sources has the citation added in the same line as the source or in the folllowng Comments field tag. Originally the KM citation and source followed this format:
+Source: Kartesz and Meacham
+KM citation: Munz, P.A. in collaboration with D. D. Keck. 1968.
+
+In order to clean up the Source field and make it consistent across all entries, the above KM citation is now displayed as follows:	
+Source: Kartesz & Meacham: Munz, P.A. in collaboration with D. D. Keck. 1968.
+
+**Special Problem 1: Handling of Homonym genera and species.**
+
+Nicotiana nana Lindl. is a synonym for  Hesperochiron californicus (Benth.) S. Watson.  The current eFlora database hierarchical design, the previous arrangement of icpn_current.txt, and the taxon ID assignment cannot handle more than one genus name per family.  So a Nicotiana species in Hydrophyllaceae cannot be included in the online ICPN or the eflora as the species would automatically be assigned to the Solanaceae family. FOrtunately these are rare and are skipped from being loaded into the online database, even though they may have full synonym entries.
+Species homonyms used to be skipped altogether before the homonym Leptosiphon aureus Benth. was removed as a synonym of Leptosiphon acicularis (Greene) Jeps.
+
+**Special Problem 2: incomplete Current Status Authority and Current Status Date assignments.**
+
+Before the publication of the 2012 Jepson Manual, the ICPN was based on the 1993 Jepson Manual.  Updates were made directly into the ICPN.  When some names were specifically edited with new editorial commentary, the Current Status Authority was changed to TJM2 if that name change was known to be printed in the upcoming 2012 edition.  If the names change was not included the person's name or a variation of JFP (Jepson Flora Project) was used.  To save time, if there were no changes to a name in the upcoming manual the name was left in the incomplete state of the first time it was imported into the ICPN, such as this example:
+.Grindelia squarrosa (Pursh) Dunal var. serrulata (Rydb.) Steyerm.
+Family: ASTERACEAE
+Source: TJM
+Current Status: 2, accepted name for taxon naturalized in CA
+Current Status Authority: TJM
+
+However this is technically incorrect.  The name was evaluated and accepted in the 2012 Jepson Manual.  Looking around in the ICPN at oter Grindelia entries, you find that most of the Grindelia changes for the upcoming 2012 publication werw made on Current Status Date: 3 Feb 2011.  So technically for this entry, it should read 
+
+.Grindelia squarrosa (Pursh) Dunal var. serrulata (Rydb.) Steyerm.
+Family: ASTERACEAE
+Source: TJM
+Current Status: 2, accepted name for taxon naturalized in CA
+Current Status Authority: TJM2
+Current Status Date: 3 Feb 2011
+
+However this was not done throughout most of the names that remained accepted in the 2012 manual.  For the online ICPN database, this required a change.  There must be a Authority and a Date.  So the TE is actively adding the TJM2 status authority to those accepted names treated in the 2012 manual and adding the date in which other names in that genus were updated for the manual. 
+
+A similar issue was created in the early Jepson eFlora revisions.  In the ICPN, you cannot tell what name changes were part of what revision.  From 2013 until around 2024, the Current Status Authority was added as either JFP, Tom Rosatti, or TJM2 and the data at which Tom edited the ICPN entry.  Recognizing that users need to be able to know what ICPN names were changes in specific eFlora revisions, all names now are added before the eFlora revision is published live on the web.  The current status authority and date follow this formatting:
+Correspondence 1: Treatment and author notes submitted for Revision 13 of the Jepson eFlora
+Current Status Authority: Revision 13 of the Jepson eFlora
+Current Status Date: 13 January 2025
+
+A basic correspondence entry is added following the format sometimes used in the ICPN for revisions prior to 2024.  Entries for all revisions from 2013 until 2023 are being retroactively modified to fit this format.
+
+**Special Problem 3: Efficient handling of the ICPN field tags Correspondence 1 though 13 and Editorial Comments1 through Editorial Comments13**
+
+Currently there are 13 Correspondence fields and there are 13 corresponding Editorial Comments fields in the icpn table.  This is not an efficient method of storing the comments.  If there are ever more than 13, a new set of fields needs to be created.  With the new UI, this is not practical.  In early 2027, a ICPN  Correspondence table will be created.  The taxonID will link the icpn taxon entry with the list of comments for that taxon.  In the online ICPN taxon treatment display, that table will be shown.  An additional Editorial Comments table will be created to handle that information and will be treated the same way online.  This will allow the Jepson eFlora editors and staff to edit the correspondence and comments entries within the UI and will allow an unlimited number of new correspondence and comments entries to be added in the future.
+
+#### Conclusions
+The only solution that could fix all of these issues was to completely modernize the ICPN and bring it to to the technical level of the eflora.  For the herbariadb website, an entirely revised version if the ICPN was created.  Now all data are displayed through the `icpn` table.  By the time the website went live in October of 2026, many of these issues were not completely resolved.  Over time, all the data updates will be completed.  A UI is currently being designed that will address the primary issue.  The ICPN can not function as the backbone of the Jepson eFlora with only a single person making changes.  The Jepson editors and staff need to be fully involved with the creation of the entries needed for all future revisions.  This process needs to be year-round and not all at once a month before the publishing of a new revision.
+
+### Step 3. **`eflora_treatments.txt` history and major modifications **
 
 
 
 
-The only fix for all of these issues was to completely modernize the ICPN and bring it top to the level go the eflora.  A shared CCH-eFlora-ICPN synonymy table was the only solution to these issues.
-
-When CCH1 was retired in 2024, the TE created a `cch_synonymy` table  that was the reservoir that held all of the combined ICPN, eflora and pre-2018 CCH synonymy hash tables.  First, `nomsyn` and `taxsyn` were split the into sections in order to add all those synonyms to `cch_synonymy`. All of the names in the icpn were added followed by all the names in the eFlora.  The `cch_synonymy` was meant to be an intermediate stage resource.  Eventually all of these names needed to be added to `icpn_current.txt`.  The goal was to make the ICPN the taxonomic backbone of the entire eFlora and CCH.  After the retirement of CCH1, the names from the cch_synonymy table were processed into the a basic format needed by `icpn_current.txt`.  These basic records need all of the minimum-level status categories added for it to be functional in the ICPN.  Between 2024 and 2026, over 8000 cch synonyms were added `icpn_current.txt`.
 
 
-
-**`eflora_treatments.txt` history and major modifications**
-
-
-
-
-
-
-**Updating icpn webpages and icpn eflora linkages**
+### Updating icpn webpages and icpn eflora linkages**
 
 **Updating eFlora Errata files**  
 This has been incorporated above into the eflora\_keys update process.  If the file has been changed, the new errata file has to be copied to the end of generate\_errata.pl. Then the eflora keys loading has to be re-run.  
