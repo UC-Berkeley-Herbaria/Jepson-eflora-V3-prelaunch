@@ -14,8 +14,6 @@ In the versions of the eflora loading scripts before 2018, it was actually possi
 
 Between 2006 and 2018, duplicate names in the `smasch_taxon_ids.txt` were never addressed.  So the eflora was loaded with the last taxonID found with a name in that file.  The eflora taxon page links were not very consistent each time the database was reloaded due to these issues.
 
-After the TE took over the responsibilities of editing the ICPN in 2024, the Jepson eflora editors needed to provide a list of all the taxa being added and revised before the final treatments were provided to the TE (usually around December 1st).  The TE would then need to make basic `icpn_current.txt` records for all the new taxa and simultaneously make new records in `smasch_taxon_ids.txt`.  This preloading of the ICPN and the taxon ID's assured that once `eflora_treatments.txt` had all the new revisions added, all the new names were already present in `icpn_current.txt` and `smasch_taxon_ids.txt`. 
-
 A regular culling of accidental duplicate numbers and duplicate names was instituted in 2020 in order to stabilize all eflora species page links.  At this time, a dummy taxon ID was no longer assigned to names in `eflora_treatments.txt` that was not in `smasch_taxon_ids.txt`.  The record would simply not load in the eflora.DB SQLite3 table because the record had to have a number.  Records with NULL as the taxonID were identified as errors and skipped.
 
 After October 2026, all new taxon ids have to be entered into the `eflora_name_ids` table in MariaDB when a new name is added to `icpn_current.txt` for the new revision. The new table does not allow duplicate numbers or names.  `smasch_taxon_ids.txt` is now considered retired. 
