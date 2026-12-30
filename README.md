@@ -131,10 +131,14 @@ The only solution that could fix all of these issues was to completely modernize
 
 
 
-### Updating icpn webpages and icpn eflora linkages**
+### Step 4. **Updating icpn webpages and icpn eflora linkages**
 
-**Updating eFlora Errata files**  
-This has been incorporated above into the eflora\_keys update process.  If the file has been changed, the new errata file has to be copied to the end of generate\_errata.pl. Then the eflora keys loading has to be re-run.  
+
+### Step 5. **Updating the Illustration, Revised Illustration, and Media URL linkages**
+
+At the time of Launch in 2012, the illustrations were only in the manual.  Users wanted to see them in the eFlora as well.  So during the creation of the eBook, several different people at UC Press were assigned to split the publication-quality plates used in the book into separate image elements, one image per illustration.  Some illustrations contained more than one taxon element and the others had only one.  
+
+
 **Updating CNPS rare plant linkages**
 
 **Updating Cal-IPC weediness linkages**
@@ -145,6 +149,8 @@ This has been incorporated above into the eflora\_keys update process.  If the f
 
 **Updating and Verifying the Flatten perl module**
 
+**Updating eFlora Errata files**  
+This has been incorporated above into the eflora\_keys update process.  If the file has been changed, the new errata file has to be copied to the end of generate\_errata.pl. Then the eflora keys loading has to be re-run.  
 
 
 
