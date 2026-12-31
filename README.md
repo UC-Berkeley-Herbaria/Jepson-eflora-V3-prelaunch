@@ -132,7 +132,7 @@ The only solution that could fix all of these issues was to completely modernize
 
 ### Step 5. **Updating the Illustration and Revised Illustration linkages**
 
-At the time of Launch in 2012, the illustrations were only in the manual.  Users wanted to see them in the eFlora as well.  So during the creation of the eBook, several different people at UC Press were assigned to split the publication-quality plates used in the book into separate image elements, one image per illustration.  Some illustrations contained more than one taxon element and the others had only one.  
+At the time of Launch in 2012, the illustrations were only in the manual. Users wanted to see them in the eFlora as well. So during the creation of the eBook, several different people at UC Press were assigned to split the publication-quality plates used in the book into separate image elements, one image per illustration. Some illustrations contained more than one taxon element and the others had only one. Each element was extracted from the image with a taxon name and a unique code that identified in some fashion the plate or page number from which the image came and then a number from upper left to lower right for each element in the plate.  For example, you can derived several bits of metadata from this series that follows:
 
 ```
 f0973-01.png	Cordylanthus pringlei
