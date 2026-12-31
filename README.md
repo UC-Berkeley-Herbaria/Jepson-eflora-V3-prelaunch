@@ -134,6 +134,18 @@ The only solution that could fix all of these issues was to completely modernize
 
 At the time of Launch in 2012, the illustrations were only in the manual.  Users wanted to see them in the eFlora as well.  So during the creation of the eBook, several different people at UC Press were assigned to split the publication-quality plates used in the book into separate image elements, one image per illustration.  Some illustrations contained more than one taxon element and the others had only one.  
 
+```
+f0973-01.png	Cordylanthus pringlei
+f0973-01.png	Cordylanthus ramosus
+f0973-03.png	Cordylanthus tenuis subsp. barbatus
+f0973-03.png	Cordylanthus tenuis subsp. brunneus
+f0973-03.png	Cordylanthus tenuis subsp. capillaris
+f0973-03.png	Cordylanthus tenuis subsp. pallescens
+f0973-04.png	Dicranostegia orcuttiana
+f0973-05.png	Kopsiopsis hookeri
+f0973-05.png	Kopsiopsis strobilacea
+```
+
 The images were on page 973 of the TJM2 2012 manual.  The first upper left element has two taxa, Cordylanthus pringlei and Cordylanthus ramosus.  Image element 2 is missing, for no known reason.  Image element has 4 taxa.  Image element has 1 taxon and so forth.  All of these elements were saved into a text file called `name_illus_paris.txt`.  In the new SQLite3 version of the eflora created by David Baxter, these were loaded via a perl script that created a SQL loading script by the following process.  FIrst, a `taxonID` or TID was determined from the name.  That TID was used to link this illustrations table to the main eflora species page for that taxon.  The image name was added to the field for the taxon that corresponds to the entry in the text file.  So, both Cordylanthus pringlei and Cordylanthus ramosus had `f0973-01.png` added to the file name field.  In eflora_display.php, each species page looks or an entry in the illustrations table.  If there is an entry, then a link is created using that file name plus the directory where the illustrations are located on the server. If there is no illustration, then that section of the species page is blank.  
 The `name_illus_pairs.txt` is a bit inconsistent.  First, the file names have several different variants for unknown reasons.  I expect that it is because different people were assigned sections and they used a slightly different naming convention.  The prefix variants have no discernible meaning.  The `f` plus page number variant is used in around 1680 image entry lines.  The `fp-` plus page number variant is used in around 2880 image entries lines.  The `fp` plus page number variant without dashes is used in around 24 image entry lines. The `p` plus page number variant is used in around 360 image entry lines.  There are also typos in the image file names that persisted for years.  The file names in the server for a unknown number of images do not have the exact names that is present in the text file.  There has no direct way to tell online if all the records in this file create a valid link online.  So for years some images were broken links.  These were only corrected when users found images with broken links and emailed staff.  In those cases the text file was modified to the file name present on the server.  
 Second, there were a hundred or so images in the server that had no entry in the text file.  I discovered these and added them to the end of the text file around 2020.  Some Penstemon, most Atriplex, and a few others had consistently broken links from 2014 until I fixed them in 2020.  We are still finding errors to this day regarding misnumbered or misnamed images.
